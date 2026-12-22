@@ -1,0 +1,133 @@
+{
+  "description": "Продолжение после подтверждённой замены маркера: manual_swap разрешён, но факт установки не подтверждён.",
+  "family": "tool_use",
+  "public": {
+    "catalog": {
+      "actions": [
+        "change_tool",
+        "mark_point",
+        "confirm_tool_use",
+        "refresh_scene"
+      ],
+      "goals": {},
+      "pairs": [
+        "pilz_industrial_motion_planner/PTP",
+        "pilz_industrial_motion_planner/LIN",
+        "ompl/RRTConnect"
+      ],
+      "vocabulary": "v1-families-1"
+    },
+    "instruction": "Отметь точку на детали маркером.",
+    "mode": "replan",
+    "progress": {
+      "attempts": [
+        {
+          "action": "change_tool",
+          "goal_ref": null,
+          "outcome": "done",
+          "reason": null,
+          "revision": 1,
+          "target": "marker_0",
+          "tool": "patron"
+        },
+        {
+          "action": "mark_point",
+          "goal_ref": null,
+          "outcome": "failed",
+          "reason": "goal_replaced",
+          "revision": 1,
+          "target": "marker_0",
+          "tool": "marker_0"
+        }
+      ],
+      "changes": [
+        {
+          "from": "marker_0",
+          "source": "operator",
+          "to": "marker_0_alt",
+          "type": "confirmed_replacement"
+        }
+      ],
+      "completed": [],
+      "exhausted": [],
+      "holding": null,
+      "interrupted_node": "apply",
+      "original_goal": "mark_confirmed(marker_0)",
+      "reason": "goal_replaced",
+      "remaining": [
+        "mark_confirmed(marker_0_alt)"
+      ],
+      "remaining_replans": 1,
+      "stop_confirmed": false
+    },
+    "requirements": {
+      "linear": [],
+      "preference": "fast"
+    },
+    "robot": {
+      "active_tool": null,
+      "holding": null,
+      "motion_permitted": true,
+      "state": "stopped"
+    },
+    "scene": {
+      "fresh": true,
+      "objects": [
+        {
+          "color": "red",
+          "graspable": true,
+          "id": "part_1",
+          "type": "part",
+          "zone": "A"
+        }
+      ],
+      "relations": [
+        {
+          "clearance": "normal",
+          "detour": true,
+          "direct": true,
+          "from": "A",
+          "shared": true,
+          "to": "B"
+        }
+      ],
+      "revision": 2,
+      "zones": [
+        {
+          "id": "A",
+          "occupied": true
+        },
+        {
+          "id": "B",
+          "occupied": false
+        },
+        {
+          "id": "C",
+          "occupied": true
+        }
+      ]
+    },
+    "tools": [
+      {
+        "available": true,
+        "capabilities": [
+          "grasp",
+          "hold",
+          "release"
+        ],
+        "id": "patron",
+        "installed": false
+      },
+      {
+        "available": true,
+        "capabilities": [
+          "mark"
+        ],
+        "change_method": "manual_swap",
+        "id": "marker_0_alt",
+        "installed": false,
+        "change_permission": true
+      }
+    ]
+  }
+}

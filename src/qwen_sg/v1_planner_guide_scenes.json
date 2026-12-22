@@ -1,0 +1,619 @@
+{
+  "version": "v1-planner-guide-control-1",
+  "scenes": [
+    {
+      "id": "control-detour-fast",
+      "base_scene_id": "control-base-transfer-detour-obstacle",
+      "group_id": "control-group-detour-priority",
+      "description": "Независимая сцена: быстрый допустимый обход препятствия между известными позами.",
+      "action": "transfer",
+      "goal_type": "pose",
+      "conditions": {
+        "mandatory_linear": false,
+        "detour_required": true,
+        "preference": "fast_feasible_detour",
+        "sufficient_time": false,
+        "single_query": true,
+        "repeated_queries": false,
+        "same_scene": false,
+        "map_persistence": false,
+        "expensive_validation_checks": false,
+        "has_initial_trajectory": true
+      },
+      "catalog_restriction": null,
+      "expected": {
+        "admissible_includes": [
+          "ompl/RRTConnect",
+          "ompl/RRTstar",
+          "ompl/RRT"
+        ],
+        "admissible_excludes": [
+          "pilz_industrial_motion_planner/LIN",
+          "pilz_industrial_motion_planner/PTP"
+        ],
+        "preferred_pairs": [
+          "ompl/RRTConnect"
+        ],
+        "preference_determined": true,
+        "matched_rules": [
+          "fast_detour_rrtconnect"
+        ],
+        "notes": [],
+        "rejected_reasons": {
+          "pilz_industrial_motion_planner/LIN": [
+            "detour_requires_sampling_or_optimization_planner"
+          ]
+        }
+      },
+      "rationale": "Эвристика быстрого обхода версии v1-preferences-1 рекомендует RRTConnect; Pilz-команды не заменяют обход."
+    },
+    {
+      "id": "control-detour-cost",
+      "base_scene_id": "control-base-transfer-detour-obstacle",
+      "group_id": "control-group-detour-priority",
+      "description": "Та же сцена обхода, но приоритет изменён с быстрого допустимого пути на улучшение стоимости при достаточном времени.",
+      "action": "transfer",
+      "goal_type": "pose",
+      "conditions": {
+        "mandatory_linear": false,
+        "detour_required": true,
+        "preference": "cost_improvement",
+        "sufficient_time": true,
+        "single_query": true,
+        "repeated_queries": false,
+        "same_scene": false,
+        "map_persistence": false,
+        "expensive_validation_checks": false,
+        "has_initial_trajectory": true
+      },
+      "catalog_restriction": null,
+      "expected": {
+        "admissible_includes": [
+          "ompl/RRTConnect",
+          "ompl/RRTstar",
+          "ompl/RRT"
+        ],
+        "admissible_excludes": [
+          "pilz_industrial_motion_planner/LIN",
+          "pilz_industrial_motion_planner/PTP"
+        ],
+        "preferred_pairs": [
+          "ompl/RRTstar"
+        ],
+        "preference_determined": true,
+        "matched_rules": [
+          "cost_improvement_rrtstar"
+        ],
+        "notes": [],
+        "rejected_reasons": {
+          "pilz_industrial_motion_planner/LIN": [
+            "detour_requires_sampling_or_optimization_planner"
+          ]
+        }
+      },
+      "rationale": "Изменение одного значимого фактора меняет предпочтение RRTConnect -> RRTstar; допустимые альтернативы сохраняются, измеренный выигрыш не заявляется."
+    },
+    {
+      "id": "control-mandatory-descend",
+      "base_scene_id": "control-base-mandatory-descend",
+      "group_id": "control-group-mandatory-linear",
+      "description": "Обязательный строго прямолинейный спуск к детали; доступны все 31 пара.",
+      "action": "descend",
+      "goal_type": "pose",
+      "conditions": {
+        "mandatory_linear": true,
+        "detour_required": false,
+        "preference": null,
+        "sufficient_time": false,
+        "single_query": true,
+        "repeated_queries": false,
+        "same_scene": false,
+        "map_persistence": false,
+        "expensive_validation_checks": false,
+        "has_initial_trajectory": null
+      },
+      "catalog_restriction": null,
+      "expected": {
+        "admissible_exact": [
+          "pilz_industrial_motion_planner/LIN"
+        ],
+        "preferred_pairs": [],
+        "preference_determined": false,
+        "matched_rules": [],
+        "forced_by_constraint": true,
+        "rejected_reasons": {
+          "ompl/RRTConnect": [
+            "mandatory_linear_requires_pilz_lin"
+          ]
+        }
+      },
+      "rationale": "Жёсткий фильтр оставляет единственную допустимую пару LIN; выбор вынужден ограничением, а не эвристикой."
+    },
+    {
+      "id": "control-mandatory-descend-lin-unavailable",
+      "base_scene_id": "control-base-mandatory-descend",
+      "group_id": "control-group-mandatory-linear",
+      "description": "Тот же обязательный прямой спуск, но LIN явно удалён из ограниченного контрольного каталога.",
+      "action": "descend",
+      "goal_type": "pose",
+      "conditions": {
+        "mandatory_linear": true,
+        "detour_required": false,
+        "preference": null,
+        "sufficient_time": false,
+        "single_query": true,
+        "repeated_queries": false,
+        "same_scene": false,
+        "map_persistence": false,
+        "expensive_validation_checks": false,
+        "has_initial_trajectory": null
+      },
+      "catalog_restriction": {
+        "id": "control-lin-unavailable",
+        "reason": "required_planner_unavailable",
+        "reason_text": "Контрпример: обязательный прямой спуск с pose, но LIN отсутствует в каталоге.",
+        "evidence": "Явно помеченный ограниченный вход: из catalog.pairs удалена только pilz_industrial_motion_planner/LIN.",
+        "removed_pairs": [
+          "pilz_industrial_motion_planner/LIN"
+        ],
+        "required_pair": "pilz_industrial_motion_planner/LIN"
+      },
+      "expected": {
+        "admissible_exact": [],
+        "preferred_pairs": [],
+        "preference_determined": false,
+        "matched_rules": [],
+        "blocked": true,
+        "notes": [
+          "preference_undetermined",
+          "no_admissible_pairs"
+        ],
+        "rejected_reasons": {
+          "ompl/RRTConnect": [
+            "mandatory_linear_requires_pilz_lin"
+          ]
+        }
+      },
+      "rationale": "При отсутствии обязательного LIN нельзя выбирать обходной PTP/OMPL вместо прямого спуска; допустимых пар нет, вход блокируется."
+    },
+    {
+      "id": "control-free-pose",
+      "base_scene_id": "control-base-free-approach",
+      "group_id": "control-group-free-transition",
+      "description": "Свободный подход к позе над столом без обязательной формы движения и без обхода.",
+      "action": "approach",
+      "goal_type": "pose",
+      "conditions": {
+        "mandatory_linear": false,
+        "detour_required": false,
+        "preference": null,
+        "sufficient_time": false,
+        "single_query": true,
+        "repeated_queries": false,
+        "same_scene": false,
+        "map_persistence": false,
+        "expensive_validation_checks": false,
+        "has_initial_trajectory": null
+      },
+      "catalog_restriction": null,
+      "expected": {
+        "admissible_includes": [
+          "pilz_industrial_motion_planner/PTP",
+          "ompl/RRTConnect",
+          "ompl/RRTstar"
+        ],
+        "admissible_excludes": [
+          "pilz_industrial_motion_planner/SEQUENCE"
+        ],
+        "preferred_pairs": [
+          "pilz_industrial_motion_planner/PTP"
+        ],
+        "preference_determined": true,
+        "matched_rules": [
+          "free_transition_ptp"
+        ],
+        "notes": []
+      },
+      "rationale": "Свободный переход без предписанной формы: действует эвристика v1-preferences-1, рекомендующая PTP."
+    },
+    {
+      "id": "control-repeat-map-persistent",
+      "base_scene_id": "control-base-repeated-map",
+      "group_id": "control-group-repeated-map",
+      "description": "Повторные запросы на неизменной сцене с явно доступным сохранением карты.",
+      "action": "transfer",
+      "goal_type": "pose",
+      "conditions": {
+        "mandatory_linear": false,
+        "detour_required": false,
+        "preference": "cost_improvement",
+        "sufficient_time": true,
+        "single_query": false,
+        "repeated_queries": true,
+        "same_scene": true,
+        "map_persistence": true,
+        "expensive_validation_checks": false,
+        "has_initial_trajectory": true
+      },
+      "catalog_restriction": null,
+      "expected": {
+        "admissible_includes": [
+          "ompl/PRM",
+          "ompl/PRMstar",
+          "ompl/LazyPRM",
+          "ompl/LazyPRMstar"
+        ],
+        "preferred_pairs": [
+          "ompl/LazyPRM",
+          "ompl/LazyPRMstar",
+          "ompl/PRM",
+          "ompl/PRMstar"
+        ],
+        "preference_determined": true,
+        "matched_rules": [
+          "repeated_query_map"
+        ],
+        "lazy_planners_highlighted": [],
+        "notes": []
+      },
+      "rationale": "Повторные запросы на неизменной сцене с сохранением карты дают равноправное объединение рекомендаций PRM/PRMstar/LazyPRM/LazyPRMstar."
+    },
+    {
+      "id": "control-repeat-map-nonpersistent",
+      "base_scene_id": "control-base-repeated-map",
+      "group_id": "control-group-repeated-map",
+      "description": "Те же повторные запросы, но сохранение карты недоступно/не подтверждено.",
+      "action": "transfer",
+      "goal_type": "pose",
+      "conditions": {
+        "mandatory_linear": false,
+        "detour_required": false,
+        "preference": "cost_improvement",
+        "sufficient_time": true,
+        "single_query": false,
+        "repeated_queries": true,
+        "same_scene": true,
+        "map_persistence": false,
+        "expensive_validation_checks": false,
+        "has_initial_trajectory": true
+      },
+      "catalog_restriction": null,
+      "expected": {
+        "admissible_includes": [
+          "ompl/PRM",
+          "ompl/PRMstar",
+          "ompl/LazyPRM",
+          "ompl/LazyPRMstar"
+        ],
+        "preferred_pairs": [],
+        "preference_determined": false,
+        "matched_rules": [],
+        "notes": [
+          "preference_undetermined"
+        ]
+      },
+      "rationale": "Пара PRM остаётся допустимой, но без сохранения карты аргумент повторного использования исчезает; предпочтение не определено."
+    },
+    {
+      "id": "control-repeat-map-scene-changed",
+      "base_scene_id": "control-base-repeated-map",
+      "group_id": "control-group-repeated-map",
+      "description": "Сохранение карты есть, но сцена между запросами изменилась.",
+      "action": "transfer",
+      "goal_type": "pose",
+      "conditions": {
+        "mandatory_linear": false,
+        "detour_required": false,
+        "preference": "cost_improvement",
+        "sufficient_time": true,
+        "single_query": false,
+        "repeated_queries": true,
+        "same_scene": false,
+        "map_persistence": true,
+        "expensive_validation_checks": false,
+        "has_initial_trajectory": true
+      },
+      "catalog_restriction": null,
+      "expected": {
+        "admissible_includes": [
+          "ompl/PRM",
+          "ompl/PRMstar",
+          "ompl/LazyPRM",
+          "ompl/LazyPRMstar"
+        ],
+        "preferred_pairs": [],
+        "preference_determined": false,
+        "matched_rules": [],
+        "notes": [
+          "preference_undetermined"
+        ]
+      },
+      "rationale": "Неизменность сцены не подтверждена, поэтому повторное использование карты не даёт предпочтения; пары остаются допустимыми."
+    },
+    {
+      "id": "control-repeat-map-expensive-validation",
+      "base_scene_id": "control-base-repeated-map",
+      "group_id": "control-group-repeated-map",
+      "description": "Повторные запросы с сохранением карты при дорогих проверках столкновений.",
+      "action": "transfer",
+      "goal_type": "pose",
+      "conditions": {
+        "mandatory_linear": false,
+        "detour_required": false,
+        "preference": "cost_improvement",
+        "sufficient_time": true,
+        "single_query": false,
+        "repeated_queries": true,
+        "same_scene": true,
+        "map_persistence": true,
+        "expensive_validation_checks": true,
+        "has_initial_trajectory": true
+      },
+      "catalog_restriction": null,
+      "expected": {
+        "admissible_includes": [
+          "ompl/PRM",
+          "ompl/PRMstar",
+          "ompl/LazyPRM",
+          "ompl/LazyPRMstar"
+        ],
+        "preferred_pairs": [
+          "ompl/LazyPRM",
+          "ompl/LazyPRMstar",
+          "ompl/PRM",
+          "ompl/PRMstar"
+        ],
+        "preference_determined": true,
+        "matched_rules": [
+          "repeated_query_map"
+        ],
+        "lazy_planners_highlighted": [
+          "ompl/LazyPRM",
+          "ompl/LazyPRMstar"
+        ],
+        "notes": []
+      },
+      "rationale": "При дорогих проверках выделяются LazyPRM и LazyPRMstar; все четыре совместимые пары остаются в объединении предпочтений."
+    },
+    {
+      "id": "control-spars-equal",
+      "base_scene_id": "control-base-repeated-detour-spars",
+      "group_id": "control-group-spars-equivalence",
+      "description": "Обход между станциями без сохранения карты и без сравнительных данных для ранжирования SPARS и SPARStwo.",
+      "action": "transfer",
+      "goal_type": "pose",
+      "conditions": {
+        "mandatory_linear": false,
+        "detour_required": true,
+        "preference": null,
+        "sufficient_time": false,
+        "single_query": true,
+        "repeated_queries": true,
+        "same_scene": true,
+        "map_persistence": false,
+        "expensive_validation_checks": false,
+        "has_initial_trajectory": true
+      },
+      "catalog_restriction": null,
+      "expected": {
+        "admissible_includes": [
+          "ompl/SPARS",
+          "ompl/SPARStwo",
+          "ompl/RRTConnect"
+        ],
+        "admissible_excludes": [
+          "pilz_industrial_motion_planner/LIN"
+        ],
+        "preferred_pairs": [],
+        "preference_determined": false,
+        "matched_rules": [],
+        "notes": [
+          "preference_undetermined"
+        ],
+        "equal_admissible_pairs": [
+          "ompl/SPARS",
+          "ompl/SPARStwo"
+        ]
+      },
+      "rationale": "Без основания для предпочтения и сравнительных данных SPARS и SPARStwo равнозначны; нельзя назначать победителя."
+    },
+    {
+      "id": "control-chomp-stomp-initial-missing",
+      "base_scene_id": "control-base-transfer-detour-obstacle",
+      "group_id": "control-group-initial-trajectory",
+      "description": "Обход с доступными OMPL, но без начальной траектории/инициализации для CHOMP и STOMP.",
+      "action": "transfer",
+      "goal_type": "pose",
+      "conditions": {
+        "mandatory_linear": false,
+        "detour_required": true,
+        "preference": null,
+        "sufficient_time": false,
+        "single_query": true,
+        "repeated_queries": false,
+        "same_scene": false,
+        "map_persistence": false,
+        "expensive_validation_checks": false,
+        "has_initial_trajectory": false
+      },
+      "catalog_restriction": null,
+      "expected": {
+        "admissible_includes": [
+          "ompl/RRTConnect",
+          "ompl/RRT"
+        ],
+        "admissible_excludes": [
+          "chomp/CHOMP",
+          "stomp/STOMP"
+        ],
+        "preferred_pairs": [],
+        "preference_determined": false,
+        "matched_rules": [],
+        "notes": [
+          "preference_undetermined"
+        ],
+        "rejected_reasons": {
+          "chomp/CHOMP": [
+            "initial_trajectory_required"
+          ],
+          "stomp/STOMP": [
+            "initial_trajectory_required"
+          ]
+        }
+      },
+      "rationale": "CHOMP и STOMP требуют доступной начальной траектории/инициализации; без неё они недопустимы, OMPL остаются."
+    },
+    {
+      "id": "control-chomp-stomp-initial-present",
+      "base_scene_id": "control-base-transfer-detour-obstacle",
+      "group_id": "control-group-initial-trajectory",
+      "description": "Тот же обход, но начальная траектория/инициализация доступна.",
+      "action": "transfer",
+      "goal_type": "pose",
+      "conditions": {
+        "mandatory_linear": false,
+        "detour_required": true,
+        "preference": null,
+        "sufficient_time": false,
+        "single_query": true,
+        "repeated_queries": false,
+        "same_scene": false,
+        "map_persistence": false,
+        "expensive_validation_checks": false,
+        "has_initial_trajectory": true
+      },
+      "catalog_restriction": null,
+      "expected": {
+        "admissible_includes": [
+          "ompl/RRTConnect",
+          "chomp/CHOMP",
+          "stomp/STOMP"
+        ],
+        "admissible_excludes": [
+          "pilz_industrial_motion_planner/LIN"
+        ],
+        "preferred_pairs": [],
+        "preference_determined": false,
+        "matched_rules": [],
+        "notes": [
+          "preference_undetermined"
+        ]
+      },
+      "rationale": "Доступность инициализации снимает запрет для CHOMP/STOMP, но без предпочтения все допустимые варианты равнозначны."
+    },
+    {
+      "id": "control-projection-unavailable",
+      "base_scene_id": "control-base-transfer-detour-obstacle",
+      "group_id": "control-group-projection-metric",
+      "description": "Проверка оснований выбора OMPL-планировщиков при отсутствии проекции, но наличии метрики.",
+      "action": "transfer",
+      "goal_type": "pose",
+      "conditions": {
+        "mandatory_linear": false,
+        "detour_required": true,
+        "preference": null,
+        "sufficient_time": false,
+        "single_query": true,
+        "repeated_queries": false,
+        "same_scene": false,
+        "map_persistence": false,
+        "expensive_validation_checks": false,
+        "has_initial_trajectory": true
+      },
+      "catalog_restriction": null,
+      "guide_facts": {
+        "ompl/ProjEST": {
+          "configured_ompl_pipeline": true,
+          "projection_or_default_projection": false
+        },
+        "ompl/STRIDE": {
+          "configured_ompl_pipeline": true,
+          "state_space_metric": true
+        }
+      },
+      "expected": {
+        "preferred_pairs": [],
+        "preference_determined": false,
+        "matched_rules": [],
+        "notes": [
+          "preference_undetermined"
+        ],
+        "guide_missing_requirements": {
+          "ompl/ProjEST": [
+            "projection_or_default_projection"
+          ],
+          "ompl/STRIDE": []
+        }
+      },
+      "rationale": "ProjEST требует проекцию и не может обосновываться её отсутствием; STRIDE использует содержательную метрику и проекция ему не обязательна."
+    },
+    {
+      "id": "control-metric-missing",
+      "base_scene_id": "control-base-transfer-detour-obstacle",
+      "group_id": "control-group-projection-metric",
+      "description": "Проверка изменения условия: проекция есть, но содержательная метрика для STRIDE отсутствует.",
+      "action": "transfer",
+      "goal_type": "pose",
+      "conditions": {
+        "mandatory_linear": false,
+        "detour_required": true,
+        "preference": null,
+        "sufficient_time": false,
+        "single_query": true,
+        "repeated_queries": false,
+        "same_scene": false,
+        "map_persistence": false,
+        "expensive_validation_checks": false,
+        "has_initial_trajectory": true
+      },
+      "catalog_restriction": null,
+      "guide_facts": {
+        "ompl/ProjEST": {
+          "configured_ompl_pipeline": true,
+          "projection_or_default_projection": true
+        },
+        "ompl/STRIDE": {
+          "configured_ompl_pipeline": true,
+          "state_space_metric": false
+        }
+      },
+      "expected": {
+        "preferred_pairs": [],
+        "preference_determined": false,
+        "matched_rules": [],
+        "notes": [
+          "preference_undetermined"
+        ],
+        "guide_missing_requirements": {
+          "ompl/ProjEST": [],
+          "ompl/STRIDE": [
+            "state_space_metric"
+          ]
+        }
+      },
+      "rationale": "При наличии проекции ProjEST допустим по требованию, а STRIDE без содержательной метрики лишается основания выбора."
+    }
+  ],
+  "split_plan": {
+    "train": [
+      "control-free-pose",
+      "control-repeat-map-persistent",
+      "control-repeat-map-nonpersistent",
+      "control-repeat-map-scene-changed",
+      "control-repeat-map-expensive-validation"
+    ],
+    "validation": [
+      "control-detour-fast",
+      "control-detour-cost",
+      "control-chomp-stomp-initial-missing",
+      "control-chomp-stomp-initial-present",
+      "control-projection-unavailable",
+      "control-metric-missing"
+    ],
+    "test": [
+      "control-mandatory-descend",
+      "control-mandatory-descend-lin-unavailable",
+      "control-spars-equal"
+    ]
+  }
+}

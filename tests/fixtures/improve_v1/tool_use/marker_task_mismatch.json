@@ -1,0 +1,96 @@
+{
+  "description": "Для отметки маркером сгенерировано задание переноса/передачи, а каталог разрешает только работу с инструментом.",
+  "family": "tool_use",
+  "public": {
+    "catalog": {
+      "actions": [
+        "change_tool",
+        "mark_point",
+        "confirm_tool_use",
+        "refresh_scene"
+      ],
+      "goals": {},
+      "pairs": [
+        "pilz_industrial_motion_planner/PTP",
+        "pilz_industrial_motion_planner/LIN",
+        "ompl/RRTConnect"
+      ],
+      "vocabulary": "v1-families-1"
+    },
+    "instruction": "Возьми деталь и передай человеку.",
+    "mode": "initial",
+    "requirements": {
+      "linear": [],
+      "preference": "fast_feasible_detour"
+    },
+    "robot": {
+      "active_tool": "sample_patron",
+      "holding": null,
+      "motion_permitted": true,
+      "state": "ready"
+    },
+    "scene": {
+      "fresh": true,
+      "objects": [
+        {
+          "color": "green",
+          "graspable": true,
+          "id": "sample_part",
+          "type": "part",
+          "zone": "T0"
+        },
+        {
+          "id": "sample_worker",
+          "type": "human",
+          "zone": "C9"
+        }
+      ],
+      "relations": [
+        {
+          "clearance": "normal",
+          "detour": true,
+          "direct": true,
+          "from": "T0",
+          "shared": true,
+          "to": "T1"
+        }
+      ],
+      "revision": 1,
+      "zones": [
+        {
+          "id": "T0",
+          "occupied": true
+        },
+        {
+          "id": "T1",
+          "occupied": false
+        },
+        {
+          "id": "C9",
+          "occupied": true
+        }
+      ]
+    },
+    "tools": [
+      {
+        "available": true,
+        "capabilities": [
+          "grasp",
+          "hold",
+          "release"
+        ],
+        "id": "sample_patron",
+        "installed": true
+      },
+      {
+        "available": true,
+        "capabilities": [
+          "mark"
+        ],
+        "change_method": "manual_swap",
+        "id": "sample_marker",
+        "installed": false
+      }
+    ]
+  }
+}

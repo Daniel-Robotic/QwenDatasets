@@ -1,0 +1,6 @@
+{
+  "kind": "fixture-char-tokenizer",
+  "version": 1,
+  "special_tokens": ["<|im_start|>", "<|im_end", "\n"],
+  "note": "Each character (and each special tag) is one deterministic token id; used only for offline label/masking checks."
+}

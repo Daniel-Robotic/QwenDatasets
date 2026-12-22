@@ -1,0 +1,49 @@
+# ============================================================================
+# Версия v1 · профиль проверки совместимости экспорта с обучением
+# (`qwen-sg check-training`). Это НЕ запускает обучение, а проверяет пары
+# direct/reasoning, шаблон, границы меток и лимит длины последовательности.
+# Перед использованием замените локальные пути/ревизии на свои реальные.
+# ============================================================================
+# version: версия формата профиля обучения (оставьте training-profile-1).
+version: training-profile-1
+# backend: local = реальный локальный токенizer/Transformers; fixture = тестовая механика;
+# auto = попробовать local, иначе fixture. Для реальной проверки укажите local.
+backend: local
+# tokenizer_path: <-- путь к локальному каталогу/файлу токенизатора целевой модели Qwen.
+# Токенизатор НЕ скачивается автоматически.
+tokenizer_path: models/qwen-local-tokenizer
+# tokenizer_revision: <-- точная локальная ревизия/хэш токенизатора (замените REPLACE_*).
+tokenizer_revision: REPLACE_WITH_LOCAL_TOKENIZER_SHA256_REVISION
+# chat_template_sha256: <-- sha256 файла chat_template.json вашего токенизатора.
+chat_template_sha256: REPLACE_WITH_LOCAL_CHAT_TEMPLATE_SHA256
+# max_transformers_version: максимально допустимая установленная версия transformers.
+max_transformers_version: "4.55.0"
+# max_unsloth_version: максимально допустимая установленная версия unsloth.
+max_unsloth_version: "2025.10.0"
+# max_seq_length: предельная длина полной обучающей последовательности токенов.
+max_seq_length: 8192
+# model: <-- имя целевой модели (для отчёта; файлы модели здесь не загружаются).
+model: Qwen/Qwen3-0.6B
+# base_model: <-- базовое имя модели для отчёта/обучения.
+base_model: Qwen/Qwen3-0.6B
+# seed: зерно обучения (передаётся в отчёт).
+seed: 42
+# training: параметры, которые будут использованы вашим внешним тренером;
+# check-training сохраняет их в отчёте и проверяет режимы.
+training:
+  # modes: какие варианты пар проверять (direct и/или reasoning).
+  modes: [direct, reasoning]
+  # max_seq_length: длина последовательности обучения (согласуйте с export.max_seq_length).
+  max_seq_length: 8192
+  # use_generation_prompt: false = обучающий шаблон без generation prompt.
+  use_generation_prompt: false
+  # lora_rank: ранг LoRA для вашего тренера (не используется check-training для весов).
+  lora_rank: 16
+  # lora_alpha: масштаб LoRA.
+  lora_alpha: 32
+  # learning_rate: скорость обучения.
+  learning_rate: 0.0002
+  # batch_size: размер батча на устройство.
+  batch_size: 1
+  # gradient_accumulation_steps: шаги накопления градиента.
+  gradient_accumulation_steps: 8

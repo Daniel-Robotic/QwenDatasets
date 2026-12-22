@@ -1,0 +1,43 @@
+version: assistance-1
+manipulators: 1
+# Семейство — порученный роботу результат, а не отрасль или сложность изделия.
+families:
+  handover:
+    examples:
+      - Подай мне правый кронштейн.
+      - Дай мне дозатор.
+      - Подай две шайбы по одной, затем винт.
+      - Когда я закончу с панелью, передай мне кабель.
+    result: delivered
+    faults: [operator_not_ready, approach_blocked, grasp_unknown]
+  tool_use:
+    examples:
+      - Нанеси состав на панель по указанному контуру.
+      - Считай маркировку детали подходящим сканером.
+      - Поставь метку на выбранной пластине.
+    result: operation_confirmed
+    faults: [wrong_tool, mount_unconfirmed, operation_result_unknown]
+  simple_placement:
+    examples:
+      - Положи прокладку на отмеченную площадку.
+      - Установи вкладыш в открытое свободное гнездо.
+      - Положи крышку на основание без крепления.
+    result: placed
+    faults: [seat_occupied, pose_unknown, placement_unconfirmed]
+# Примеры условных возможностей. В prompt попадают только доступные для данного случая.
+operation_catalog:
+  dispense_path: {tool: dispenser, target: panel, requires: [approved_path, approved_mode], motion: [lin], confirmation: application_confirmed}
+  scan_label: {tool: scanner, target: label, requires: [scan_pose], motion: [], confirmation: code_read}
+  mark_point: {tool: marker, target: plate, requires: [approved_point], motion: [], confirmation: mark_confirmed}
+execution_patterns: [sequence, independent, repeated_items, wait_for_operator, tool_change, conditional, recovery]
+test_only_recipes:
+  kit_after_signal:
+    family: handover
+    task: Передай две скобы по одной, а после моего сигнала подай ручной ключ.
+  mark_then_place:
+    family: simple_placement
+    task: Отметь пластину по карте, верни маркер и положи пластину на свободное место в лотке.
+pilot_ready:
+  train: {handover: 12, tool_use: 7, simple_placement: 5}
+  validation: {handover: 4, tool_use: 3, simple_placement: 1}
+  test: {handover: 4, tool_use: 2, simple_placement: 2}

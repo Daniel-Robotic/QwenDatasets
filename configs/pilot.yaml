@@ -1,0 +1,29 @@
+seed: 42
+target_cases: 60
+max_candidates: 600
+database_path: runs/qwen_sg.sqlite3
+assembly_catalog: assembly.yaml
+providers:
+  offline:
+    driver: offline
+    auth: none
+    billing: local
+    model: offline-fixture
+routes:
+  task: [offline]
+  task_check: [offline]
+  program: [offline]
+  rationale: [offline]
+  rationale_check: [offline]
+allow_metered_fallback: false
+budget:
+  max_attempts_per_stage: 3
+  request_timeout_seconds: 60
+  retry_backoff_seconds: 0.05
+  max_input_per_call: 8192
+  max_output_per_call: 4096
+export:
+  variants: [direct, reasoning]
+  rationale_max_tokens: 256
+  shard_cases: 5000
+  max_seq_length: 8192

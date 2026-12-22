@@ -1,0 +1,9 @@
+{
+  "note": "Synthetic offline fixture of /api/v1/robot/frames (not a real Cobot capture).",
+  "frames": [
+    {"name": "world", "kind": "world", "parent": null},
+    {"name": "base_link", "kind": "base_link", "parent": "world"},
+    {"name": "tcp", "kind": "tcp", "parent": "base_link"},
+    {"name": "camera", "kind": "sensor", "parent": null}
+  ]
+}

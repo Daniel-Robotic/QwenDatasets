@@ -1,0 +1,42 @@
+# Offline sg-2 pilot profile for the Lightweight Cobot (adapt-cobot-motion).
+# The snapshot is a read-only partial local fixture; full release / 50k is
+# forbidden until a complete installation snapshot is supplied separately.
+seed: 42
+target_cases: 60
+max_candidates: 600
+contract_version: sg-2
+registry_snapshot: cobot_registry_partial.yaml
+registry_hash: sha256:48b351d557a20c165234e8315a28a08be3eebc06f145c6f8928ebb85ab53c2f3
+profile_version: cobot-dev-0a8ab33a-partial-1
+coverage: partial
+binding_status: binding_unverified
+motion_catalog: cobot_v2
+splits: {train: 36, validation: 12, test: 12}
+status_counts: {ready: 40, blocked: 10, clarification_required: 10}
+ready_family_counts: {handover: 20, tool_use: 12, simple_placement: 8}
+database_path: runs/qwen_sg.sqlite3
+assembly_catalog: assembly.yaml
+providers:
+  offline:
+    driver: offline
+    auth: none
+    billing: local
+    model: offline-fixture
+routes:
+  task: [offline]
+  task_check: [offline]
+  program: [offline]
+  rationale: [offline]
+  rationale_check: [offline]
+allow_metered_fallback: false
+budget:
+  max_attempts_per_stage: 3
+  request_timeout_seconds: 60
+  retry_backoff_seconds: 0.05
+  max_input_per_call: 32768
+  max_output_per_call: 4096
+export:
+  variants: [direct, reasoning]
+  rationale_max_tokens: 256
+  shard_cases: 5000
+  max_seq_length: 8192

@@ -1,0 +1,135 @@
+# ============================================================================
+# Версия v1 · накопительный профиль Codex Astra на 5000 принятых входов
+# ============================================================================
+# Отдельный профиль для воспроизводимого накопления 5000 уникальных принятых
+# случаев через подписку Codex CLI. Это НЕ полный 50k-релиз и НЕ запуск
+# обучения. Платные запросы тратят квоту подписки; запускайте только после
+# отдельного согласования объёма/квоты.
+#
+# ЧТО СДЕЛАТЬ ПЕРЕД ЗАПУСКОМ:
+#   1) Один раз войти в официальный Codex CLI (ключи в файл не пишутся):
+#        codex login
+#        codex --version
+#   2) Проверить конфигурацию без сети:
+#        uv run qwen-sg preflight --config configs/v1_codex_astra_5000.yaml
+#        uv run qwen-sg providers check --config configs/v1_codex_astra_5000.yaml
+#   3) Использовать отдельные run-id и БД (database_path ниже), не смешивая
+#      с пилотом 60 и старыми прогонами.
+#
+# БЕСПЛАТНАЯ ПРОВЕРКА БЕЗ ПОДПИСКИ (8 входов, не 5000; сначала новый run-id):
+#   uv run qwen-sg generate --config configs/v1_codex_astra_5000.yaml \
+#     --offline --run-id v1-codex-astra-5000-offline
+#   uv run qwen-sg validate --run-id v1-codex-astra-5000-offline \
+#     --config configs/v1_codex_astra_5000.yaml
+#
+# РЕАЛЬНОЕ НАКОПЛЕНИЕ 5000 (после согласования квоты/расходов):
+#   uv run qwen-sg generate --config configs/v1_codex_astra_5000.yaml \
+#     --run-id v1-codex-astra-5000
+#   uv run qwen-sg status --run-id v1-codex-astra-5000 \
+#     --config configs/v1_codex_astra_5000.yaml
+#   uv run qwen-sg resume --run-id v1-codex-astra-5000 \
+#     --config configs/v1_codex_astra_5000.yaml
+#   uv run qwen-sg validate --run-id v1-codex-astra-5000 \
+#     --config configs/v1_codex_astra_5000.yaml
+#   uv run qwen-sg release-check --config configs/v1_codex_astra_5000.yaml \
+#     --run-id v1-codex-astra-5000 --database runs/qwen_sg_v1_codex_astra_5000.sqlite3
+#   uv run qwen-sg export --run-id v1-codex-astra-5000 \
+#     --config configs/v1_codex_astra_5000.yaml \
+#     --out runs/v1-codex-astra-5000/export
+# ============================================================================
+
+# seed: детерминированный поток сценариев и назначение групп по split.
+seed: 42
+# target_cases: накопить 5000 уникальных принятых случаев (останов по цели).
+target_cases: 5000
+# max_candidates: верхний предел рассмотренных кандидатов; при исчерпании
+# прогон ставится на паузу (max_candidates_exhausted), а не завершается успешно.
+max_candidates: 50000
+
+# contract_version: контракт v1; не смешивать с sg-1/sg-2.
+contract_version: v1
+# profile_version: профиль 31 пары iiwa_arm.
+profile_version: iiwa_arm_31-1.0
+# vocabulary: словарь семейств/операций v1.
+vocabulary: v1-families-1
+# planner_profile: имя профиля пар планировщиков.
+planner_profile: iiwa_arm_31
+# preference_rules_version: версия эвристик предпочтения.
+preference_rules_version: v1-preferences-1
+# prompt_version: должна совпадать с PROMPT_VERSION текущего кода.
+prompt_version: v1-prompts-7
+# coverage: full — цель >60 проверяется полным release-check (31 пара,
+# цели, обязательные трассы, покрытие train/test); не путать с пилотом 60.
+coverage: full
+# accumulation: явный накопительный режим v1 (добор до target_cases).
+# Доля принятых ниже 98% после набора 5000 остаётся предупреждением,
+# но недобор, незавершённость и uncertain по-прежнему блокируют выпуск.
+accumulation: true
+
+# splits: квоты train/validation/test, сумма = 5000 и совместима с
+# детерминированным потоком блоков (12 кандидатов: 10 ready, 1 blocked,
+# 1 clarification_required). Эти значения дают точное заполнение квот.
+splits: {train: 3200, validation: 900, test: 900}
+# status_counts: фактические статусы 5000 кандидатов потока (5000 = 416*12 + 8
+# ready-пар). Сумма = 5000; не заменяйте на круглые 4000/500/500 без проверки.
+status_counts: {ready: 4168, blocked: 416, clarification_required: 416}
+# ready_family_counts: распределение ready по семействам; сумма = 4168.
+ready_family_counts: {transfer: 1666, handover: 834, tool_use: 834, composite: 834}
+
+# database_path: отдельная БД этого профиля; не затрагивает runs/qwen_sg.sqlite3.
+database_path: runs/qwen_sg_v1_codex_astra_5000.sqlite3
+# assembly_catalog: каталог сборки из пакета.
+assembly_catalog: assembly.yaml
+# allow_metered_fallback: запрет скрытого перехода на другой платный профиль.
+allow_metered_fallback: false
+
+providers:
+  codex:
+    # driver: официальный Codex CLI в изолированной временной папке.
+    driver: codex_cli
+    # auth: вход выполняет сам CLI (codex login); токены проект не читает.
+    auth: cli_login
+    # billing: расходуется квота подписки Codex.
+    billing: subscription
+    # model: модель профиля Astra (та же, что в v1_codex_astra.yaml).
+    model: gpt-6.3-astra
+    # concurrency: 1 — последовательные вызовы для подписки.
+    concurrency: 1
+
+# routes: все 6 ролей v1 обязательны; можно позже разделить по профилям.
+routes:
+  task: [codex]
+  task_check: [codex]
+  program: [codex]
+  program_check: [codex]
+  rationale: [codex]
+  rationale_check: [codex]
+
+budget:
+  # max_attempts_per_stage: первый ответ + до 5 исправлений program.
+  max_attempts_per_stage: 6
+  # max_program_repairs: до 5 исправлений графа по публичной диагностике.
+  max_program_repairs: 5
+  # max_rationale_repairs: до 2 исправлений обоснования при неизменном графе.
+  max_rationale_repairs: 2
+  # pause_after_rejections: пауза после 5 окончательных отказов подряд;
+  # продолжить можно явным resume (сохраняет событие и начинает новый отсчёт).
+  pause_after_rejections: 5
+  # request_timeout_seconds: тайм-аут одного вызова; наследуется профилем.
+  request_timeout_seconds: 300
+  # retry_backoff_seconds: пауза перед повтором временной ошибки.
+  retry_backoff_seconds: 0.05
+  # max_input_per_call: лимит входа без обрезки каталога/данных.
+  max_input_per_call: 65536
+  # max_output_per_call: резерв выхода без обрезки ответа.
+  max_output_per_call: 8192
+
+export:
+  # variants: публиковать оба варианта — direct и reasoning.
+  variants: [direct, reasoning]
+  # rationale_max_tokens: лимит длины краткого обоснования.
+  rationale_max_tokens: 256
+  # shard_cases: порог шардирования JSONL по частям.
+  shard_cases: 5000
+  # max_seq_length: целевая длина последовательности для check-training.
+  max_seq_length: 16384

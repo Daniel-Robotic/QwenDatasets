@@ -1,0 +1,63 @@
+# Проект конфигурации для реализации; адреса, модели, тарифы и лимиты иллюстративные.
+seed: 42
+target_cases: 50000
+max_candidates: 500000
+splits: {train: 40000, validation: 5000, test: 5000}
+status_weights: {ready: 80, clarification_required: 10, blocked: 10}
+ready_difficulty_weights: {simple: 25, intermediate: 45, complex: 30}
+ready_min_percent: {branch_switch: 20, planner_switch: 15, continuation: 10, strict_order: 10}
+assembly_catalog: assembly.yaml
+families: [handover, tool_use, simple_placement]
+ready_family_weights: {handover: 50, tool_use: 30, simple_placement: 20}
+test_only_recipes: [kit_after_signal, mark_then_place]
+min_families_per_split: 3
+min_test_only_percent_in_test: 20
+max_cases_per_group: 10
+dedup:
+  model: intfloat/multilingual-e5-small
+  model_path: models/e5-small
+  cosine_threshold: 0.96
+  neighbors: 32
+  batch_size: 128
+workers: 8
+allow_metered_fallback: false
+providers:
+  local:
+    driver: openai_compatible
+    auth: none
+    billing: local
+    base_url: http://127.0.0.1:8000/v1
+    model: local-teacher
+    concurrency: 4
+    rpm: 120
+    tpm: 120000
+    usd_per_million: {input: 0, output: 0}
+  remote:
+    driver: openai_compatible
+    auth: api_key_env
+    billing: metered
+    base_url: https://provider.example/v1
+    model: remote-teacher
+    api_key_env: TEACHER_API_KEY
+    concurrency: 2
+    rpm: 30
+    tpm: 60000
+    usd_per_million: {input: 1, output: 4}
+routes:
+  task: [local]
+  task_check: [remote]
+  program: [local]
+  rationale: [local]
+  rationale_check: [remote]
+budget:
+  max_usd: 100
+  max_total_tokens: 1000000000
+  max_input_per_call: 8192
+  max_output_per_call: 4096
+  max_attempts_per_stage: 3
+export:
+  variants: [direct, reasoning]
+  shard_cases: 5000
+  rationale_max_tokens: 256
+  tokenizer_path: models/qwen-tokenizer
+  max_seq_length: 8192

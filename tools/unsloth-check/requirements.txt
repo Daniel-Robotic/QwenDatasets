@@ -1,0 +1,5 @@
+# Separate optional environment for real local training-template checks.
+# Install manually in tools/unsloth-check/.venv; do not install into the main
+# offline test environment and never download weights automatically.
+transformers>=4.51,<4.56
+unsloth>=2025.6,<2025.11

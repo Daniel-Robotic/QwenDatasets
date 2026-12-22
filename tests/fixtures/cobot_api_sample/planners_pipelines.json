@@ -1,0 +1,50 @@
+{
+  "note": "Synthetic offline fixture of /api/v1/planners/pipelines (not a real Cobot capture).",
+  "pipelines": [
+    {
+      "id": "pilz_industrial_motion_planner",
+      "planners": [
+        {
+          "name": "PTP",
+          "supported_goals": ["joints", "pose", "named", "relative"],
+          "capabilities": ["plan"],
+          "parameters": ["velocity_scale", "acceleration_scale", "planning_time"]
+        },
+        {
+          "name": "LIN",
+          "supported_goals": ["pose", "relative", "named"],
+          "capabilities": ["plan"],
+          "parameters": ["velocity_scale", "acceleration_scale", "planning_time"]
+        },
+        {
+          "name": "CIRC",
+          "supported_goals": ["pose", "circular"],
+          "capabilities": ["plan"],
+          "parameters": ["velocity_scale", "acceleration_scale", "planning_time"]
+        },
+        {
+          "name": "SEQUENCE",
+          "supported_goals": ["sequence"],
+          "capabilities": ["plan", "sequence"],
+          "parameters": ["velocity_scale", "acceleration_scale", "planning_time"]
+        }
+      ]
+    },
+    {
+      "id": "ompl",
+      "planners": [
+        {
+          "name": "RRTConnect",
+          "supported_goals": ["joints", "pose", "named", "relative", "cartesian"],
+          "capabilities": ["plan", "cartesian_path"],
+          "parameters": ["velocity_scale", "acceleration_scale", "planning_time"]
+        }
+      ]
+    }
+  ],
+  "parameters": {
+    "velocity_scale": {"type": "number", "min": 0.0, "max": 1.0, "unit": "ratio", "overridable": true},
+    "acceleration_scale": {"type": "number", "min": 0.0, "max": 1.0, "unit": "ratio", "overridable": true},
+    "planning_time": {"type": "number", "min": 0.0, "max": 60.0, "unit": "s", "overridable": true}
+  }
+}

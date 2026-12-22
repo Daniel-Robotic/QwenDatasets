@@ -1,0 +1,41 @@
+[project]
+name = "qwen-situational-dataset"
+version = "0.1.0"
+description = "Генерация и проверка ситуационных программ выполнения заданий робота"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "pydantic>=2.10,<3",
+    "PyYAML>=6,<7",
+    "networkx>=3.4,<4",
+    "simpy>=4.1,<5",
+    "httpx>=0.28,<1",
+    "typer>=0.15,<1",
+    "langchain>=1,<2",
+    "langchain-openai>=1,<2",
+    "langchain-anthropic>=1,<2",
+    "langchain-google-genai>=4,<6",
+]
+
+[project.scripts]
+qwen-sg = "qwen_sg.cli:app"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[dependency-groups]
+dev = ["pytest>=8.3,<10", "hypothesis>=6.120,<7", "ruff>=0.11,<1"]
+scale = ["sentence-transformers>=3,<6", "hnswlib>=0.8,<1"]
+
+[tool.uv]
+package = true
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/qwen_sg"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+# The host may expose ROS 2 pytest plugins through PYTHONPATH; this project is
+# offline and independent of ROS, so ignore those auto-loaded plugins.
+addopts = "-p no:launch_testing -p no:launch_ros -p no:ament_copyright -p no:ament_pep257 -p no:ament_lint -p no:ament_xmllint -p no:ament_flake8"

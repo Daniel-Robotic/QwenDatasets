@@ -1,0 +1,62 @@
+# Фрагмент для слияния с конфигурацией прогона. Модели — заполнители.
+# Скопировать нужные профили. Перед запуском задать актуальные лимиты и тарифы.
+allow_metered_fallback: false
+providers:
+  chatgpt:
+    driver: codex_cli
+    auth: cli_login
+    billing: subscription
+    model: REPLACE_CODEX_MODEL
+    concurrency: 1
+  claude_subscription:
+    driver: claude_cli
+    auth: cli_login
+    billing: subscription
+    model: REPLACE_CLAUDE_MODEL
+    concurrency: 1
+  google_subscription:
+    driver: gemini_cli
+    auth: cli_login
+    billing: subscription
+    model: REPLACE_GEMINI_MODEL
+    concurrency: 1
+  go:
+    driver: openai_compatible
+    base_url: https://opencode.ai/inference/go/openai/v1
+    auth: api_key_env
+    api_key_env: OPENCODE_GO_API_KEY
+    billing: subscription
+    overage_disabled_confirmed: false
+    model: REPLACE_GO_MODEL
+    concurrency: 1
+  zen:
+    driver: openai_compatible
+    base_url: https://opencode.ai/inference/openai/v1
+    auth: api_key_env
+    api_key_env: OPENCODE_CONSOLE_API_KEY
+    billing: metered
+    model: REPLACE_CONSOLE_MODEL
+  openai_api:
+    driver: openai
+    model: REPLACE_OPENAI_MODEL
+    auth: api_key_env
+    api_key_env: OPENAI_API_KEY
+    billing: metered
+  anthropic_api:
+    driver: anthropic
+    model: REPLACE_CLAUDE_MODEL
+    auth: api_key_env
+    api_key_env: ANTHROPIC_API_KEY
+    billing: metered
+  gemini_api:
+    driver: google_genai
+    model: REPLACE_GEMINI_MODEL
+    auth: api_key_env
+    api_key_env: GEMINI_API_KEY
+    billing: metered
+routes:
+  task: [chatgpt]
+  task_check: [claude_subscription]
+  program: [chatgpt]
+  rationale: [google_subscription]
+  rationale_check: [claude_subscription]

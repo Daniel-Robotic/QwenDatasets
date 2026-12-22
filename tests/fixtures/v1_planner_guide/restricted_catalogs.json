@@ -1,0 +1,397 @@
+{
+  "version": "v1-planner-guide-catalog-cases-1",
+  "full_profile": [
+    "pilz_industrial_motion_planner/PTP",
+    "pilz_industrial_motion_planner/LIN",
+    "pilz_industrial_motion_planner/CIRC",
+    "pilz_industrial_motion_planner/SEQUENCE",
+    "ompl/AnytimePathShortening",
+    "ompl/SBL",
+    "ompl/EST",
+    "ompl/LBKPIECE",
+    "ompl/BKPIECE",
+    "ompl/KPIECE",
+    "ompl/RRT",
+    "ompl/RRTConnect",
+    "ompl/RRTstar",
+    "ompl/TRRT",
+    "ompl/PRM",
+    "ompl/PRMstar",
+    "ompl/FMT",
+    "ompl/BFMT",
+    "ompl/PDST",
+    "ompl/STRIDE",
+    "ompl/BiTRRT",
+    "ompl/LBTRRT",
+    "ompl/BiEST",
+    "ompl/ProjEST",
+    "ompl/LazyPRM",
+    "ompl/LazyPRMstar",
+    "ompl/SPARS",
+    "ompl/SPARStwo",
+    "ompl/LazyRRT",
+    "chomp/CHOMP",
+    "stomp/STOMP"
+  ],
+  "cases": [
+    {
+      "name": "full_profile",
+      "case_id": "v1-full-b0",
+      "restriction": null,
+      "expected": {
+        "valid": true,
+        "missing": [],
+        "unexpected": [],
+        "duplicates": [],
+        "codes": []
+      }
+    },
+    {
+      "name": "short_three_legacy",
+      "case_id": "legacy-short-b0",
+      "pairs": [
+        "pilz_industrial_motion_planner/PTP",
+        "pilz_industrial_motion_planner/LIN",
+        "ompl/RRTConnect"
+      ],
+      "restriction": null,
+      "expected": {
+        "valid": false,
+        "missing": [
+          "pilz_industrial_motion_planner/CIRC",
+          "pilz_industrial_motion_planner/SEQUENCE",
+          "ompl/AnytimePathShortening",
+          "ompl/SBL",
+          "ompl/EST",
+          "ompl/LBKPIECE",
+          "ompl/BKPIECE",
+          "ompl/KPIECE",
+          "ompl/RRT",
+          "ompl/RRTstar",
+          "ompl/TRRT",
+          "ompl/PRM",
+          "ompl/PRMstar",
+          "ompl/FMT",
+          "ompl/BFMT",
+          "ompl/PDST",
+          "ompl/STRIDE",
+          "ompl/BiTRRT",
+          "ompl/LBTRRT",
+          "ompl/BiEST",
+          "ompl/ProjEST",
+          "ompl/LazyPRM",
+          "ompl/LazyPRMstar",
+          "ompl/SPARS",
+          "ompl/SPARStwo",
+          "ompl/LazyRRT",
+          "chomp/CHOMP",
+          "stomp/STOMP"
+        ],
+        "unexpected": [],
+        "duplicates": [],
+        "codes": [
+          "CATALOG_PAIR_MISSING",
+          "CATALOG_RESTRICTION_REQUIRED"
+        ]
+      }
+    },
+    {
+      "name": "single_pair_substitution_31",
+      "case_id": "substitution-trrt-thunder",
+      "replace": {
+        "ompl/TRRT": "ompl/Thunder"
+      },
+      "restriction": null,
+      "expected": {
+        "valid": false,
+        "missing": ["ompl/TRRT"],
+        "unexpected": ["ompl/Thunder"],
+        "duplicates": [],
+        "codes": [
+          "CATALOG_PAIR_MISSING",
+          "CATALOG_PAIR_UNEXPECTED",
+          "CATALOG_RESTRICTION_REQUIRED"
+        ]
+      }
+    },
+    {
+      "name": "duplicate_pair",
+      "case_id": "duplicate-ptp",
+      "append": [
+        "pilz_industrial_motion_planner/PTP"
+      ],
+      "restriction": null,
+      "expected": {
+        "valid": false,
+        "missing": [],
+        "unexpected": [],
+        "duplicates": ["pilz_industrial_motion_planner/PTP"],
+        "codes": ["CATALOG_PAIR_DUPLICATE"]
+      }
+    },
+    {
+      "name": "case_sensitive_substitution",
+      "case_id": "case-rrt-lowercase",
+      "replace": {
+        "ompl/RRT": "ompl/rrt"
+      },
+      "restriction": null,
+      "expected": {
+        "valid": false,
+        "missing": ["ompl/RRT"],
+        "unexpected": ["ompl/rrt"],
+        "duplicates": [],
+        "codes": [
+          "CATALOG_PAIR_MISSING",
+          "CATALOG_PAIR_UNEXPECTED",
+          "CATALOG_RESTRICTION_REQUIRED"
+        ]
+      }
+    },
+    {
+      "name": "explicit_restricted_valid",
+      "case_id": "restricted-lin-missing",
+      "remove": [
+        "pilz_industrial_motion_planner/LIN"
+      ],
+      "restriction": {
+        "id": "control-required-lin-unavailable",
+        "reason": "required_planner_unavailable",
+        "reason_text": "Контрпример: обязательный прямой спуск с pose, но LIN отсутствует в профиле входа.",
+        "evidence": "Контрольный вход явно помечен restricted в приватной разметке сцены; LIN удалён из catalog.pairs.",
+        "removed_pairs": [
+          "pilz_industrial_motion_planner/LIN"
+        ],
+        "required_pair": "pilz_industrial_motion_planner/LIN"
+      },
+      "expected": {
+        "valid": true,
+        "missing": ["pilz_industrial_motion_planner/LIN"],
+        "unexpected": [],
+        "duplicates": [],
+        "codes": []
+      }
+    },
+    {
+      "name": "restricted_missing_marker",
+      "case_id": "restricted-no-marker",
+      "remove": [
+        "pilz_industrial_motion_planner/LIN"
+      ],
+      "restriction": null,
+      "expected": {
+        "valid": false,
+        "missing": ["pilz_industrial_motion_planner/LIN"],
+        "unexpected": [],
+        "duplicates": [],
+        "codes": [
+          "CATALOG_PAIR_MISSING",
+          "CATALOG_RESTRICTION_REQUIRED"
+        ]
+      }
+    },
+    {
+      "name": "restricted_wrong_removed_list",
+      "case_id": "restricted-wrong-list",
+      "remove": [
+        "pilz_industrial_motion_planner/LIN"
+      ],
+      "restriction": {
+        "id": "control-wrong-list",
+        "reason": "explicit_control_counterexample",
+        "reason_text": "Явно ограниченный контрольный вход.",
+        "evidence": "catalog.pairs не содержит LIN.",
+        "removed_pairs": [
+          "ompl/RRTConnect"
+        ]
+      },
+      "expected": {
+        "valid": false,
+        "missing": ["pilz_industrial_motion_planner/LIN"],
+        "unexpected": [],
+        "duplicates": [],
+        "codes": ["RESTRICTION_REMOVED_PAIRS_MISMATCH"]
+      }
+    },
+    {
+      "name": "restricted_with_extra_pair",
+      "case_id": "restricted-extra-thunder",
+      "remove": [
+        "pilz_industrial_motion_planner/LIN"
+      ],
+      "append": [
+        "ompl/Thunder"
+      ],
+      "restriction": {
+        "id": "control-extra-pair",
+        "reason": "explicit_control_counterexample",
+        "reason_text": "Явно ограниченный контрольный вход.",
+        "evidence": "LIN отсутствует; посторонняя пара добавлена ошибочно.",
+        "removed_pairs": [
+          "pilz_industrial_motion_planner/LIN"
+        ]
+      },
+      "expected": {
+        "valid": false,
+        "missing": ["pilz_industrial_motion_planner/LIN"],
+        "unexpected": ["ompl/Thunder"],
+        "duplicates": [],
+        "codes": ["CATALOG_PAIR_UNEXPECTED"]
+      }
+    },
+    {
+      "name": "restricted_required_pair_not_removed",
+      "case_id": "restricted-required-mismatch",
+      "remove": [
+        "pilz_industrial_motion_planner/LIN"
+      ],
+      "restriction": {
+        "id": "control-required-mismatch",
+        "reason": "required_planner_unavailable",
+        "reason_text": "Контрпример недоступности обязательного планировщика.",
+        "evidence": "LIN отсутствует в catalog.pairs, но required_pair указывает другую пару.",
+        "removed_pairs": [
+          "pilz_industrial_motion_planner/LIN"
+        ],
+        "required_pair": "ompl/RRTConnect"
+      },
+      "expected": {
+        "valid": false,
+        "missing": ["pilz_industrial_motion_planner/LIN"],
+        "unexpected": [],
+        "duplicates": [],
+        "codes": ["RESTRICTION_REQUIRED_PAIR_NOT_REMOVED"]
+      }
+    },
+    {
+      "name": "restricted_invalid_removed_pair",
+      "case_id": "restricted-unknown-removed",
+      "remove": [
+        "pilz_industrial_motion_planner/LIN"
+      ],
+      "restriction": {
+        "id": "control-invalid-removed",
+        "reason": "explicit_control_counterexample",
+        "reason_text": "Явно ограниченный контрольный вход.",
+        "evidence": "Удалён LIN; в removed_pairs указана пара вне профиля.",
+        "removed_pairs": [
+          "pilz_industrial_motion_planner/LIN",
+          "ompl/Thunder"
+        ]
+      },
+      "expected": {
+        "valid": false,
+        "missing": ["pilz_industrial_motion_planner/LIN"],
+        "unexpected": [],
+        "duplicates": [],
+        "codes": [
+          "RESTRICTION_INVALID_REMOVED_PAIR",
+          "RESTRICTION_REMOVED_PAIRS_MISMATCH"
+        ]
+      }
+    },
+    {
+      "name": "restricted_no_removed_pairs_full",
+      "case_id": "restricted-full-catalog",
+      "restriction": {
+        "id": "control-full-with-marker",
+        "reason": "explicit_control_counterexample",
+        "reason_text": "Метка ограничения при полном каталоге.",
+        "evidence": "Каталог содержит все 31 пары.",
+        "removed_pairs": [
+          "ompl/RRTConnect"
+        ]
+      },
+      "expected": {
+        "valid": false,
+        "missing": [],
+        "unexpected": [],
+        "duplicates": [],
+        "codes": ["RESTRICTION_REMOVED_PAIRS_MISMATCH"]
+      }
+    },
+    {
+      "name": "restricted_empty_catalog",
+      "case_id": "restricted-empty",
+      "pairs": [],
+      "restriction": {
+        "id": "control-empty",
+        "reason": "installation_profile_subset",
+        "reason_text": "Явно ограниченный пустой каталог.",
+        "evidence": "Для проверки запрета пустого каталога.",
+        "removed_pairs": [
+          "pilz_industrial_motion_planner/PTP",
+          "pilz_industrial_motion_planner/LIN",
+          "pilz_industrial_motion_planner/CIRC",
+          "pilz_industrial_motion_planner/SEQUENCE",
+          "ompl/AnytimePathShortening",
+          "ompl/SBL",
+          "ompl/EST",
+          "ompl/LBKPIECE",
+          "ompl/BKPIECE",
+          "ompl/KPIECE",
+          "ompl/RRT",
+          "ompl/RRTConnect",
+          "ompl/RRTstar",
+          "ompl/TRRT",
+          "ompl/PRM",
+          "ompl/PRMstar",
+          "ompl/FMT",
+          "ompl/BFMT",
+          "ompl/PDST",
+          "ompl/STRIDE",
+          "ompl/BiTRRT",
+          "ompl/LBTRRT",
+          "ompl/BiEST",
+          "ompl/ProjEST",
+          "ompl/LazyPRM",
+          "ompl/LazyPRMstar",
+          "ompl/SPARS",
+          "ompl/SPARStwo",
+          "ompl/LazyRRT",
+          "chomp/CHOMP",
+          "stomp/STOMP"
+        ]
+      },
+      "expected": {
+        "valid": false,
+        "missing": [
+          "pilz_industrial_motion_planner/PTP",
+          "pilz_industrial_motion_planner/LIN",
+          "pilz_industrial_motion_planner/CIRC",
+          "pilz_industrial_motion_planner/SEQUENCE",
+          "ompl/AnytimePathShortening",
+          "ompl/SBL",
+          "ompl/EST",
+          "ompl/LBKPIECE",
+          "ompl/BKPIECE",
+          "ompl/KPIECE",
+          "ompl/RRT",
+          "ompl/RRTConnect",
+          "ompl/RRTstar",
+          "ompl/TRRT",
+          "ompl/PRM",
+          "ompl/PRMstar",
+          "ompl/FMT",
+          "ompl/BFMT",
+          "ompl/PDST",
+          "ompl/STRIDE",
+          "ompl/BiTRRT",
+          "ompl/LBTRRT",
+          "ompl/BiEST",
+          "ompl/ProjEST",
+          "ompl/LazyPRM",
+          "ompl/LazyPRMstar",
+          "ompl/SPARS",
+          "ompl/SPARStwo",
+          "ompl/LazyRRT",
+          "chomp/CHOMP",
+          "stomp/STOMP"
+        ],
+        "unexpected": [],
+        "duplicates": [],
+        "codes": ["CATALOG_EMPTY"]
+      }
+    }
+  ]
+}

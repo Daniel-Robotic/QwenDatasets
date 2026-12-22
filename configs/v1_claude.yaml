@@ -1,0 +1,105 @@
+# ============================================================================
+# Версия v1 · полный пилот (60 входов) через подписку Claude Code CLI
+# ============================================================================
+# ЧТО ЗАМЕНИТЬ ПЕРЕД ЗАПУСКОМ:
+#   1) model: REPLACE_CLAUDE_MODEL -> реальная модель вашей подписки Claude.
+#   2) Один раз войти в официальный CLI (ключ в файл НЕ пишется):
+#        claude /login        # или: claude setup-token
+#        claude --version
+#   3) При необходимости поменять database_path.
+#
+# ПРОВЕРКА:
+#   uv run qwen-sg providers check --config configs/v1_claude.yaml
+#   uv run qwen-sg providers probe --profile claude --config configs/v1_claude.yaml
+#
+# БЕСПЛАТНАЯ ПРОВЕРКА БЕЗ ПОДПИСКИ:
+#   uv run qwen-sg generate --config configs/v1_claude.yaml --offline --run-id v1-claude-offline
+#
+# РЕАЛЬНАЯ ГЕНЕРАЦИЯ (без --offline):
+#   uv run qwen-sg generate --config configs/v1_claude.yaml --run-id v1-claude
+#   uv run qwen-sg status --run-id v1-claude --config configs/v1_claude.yaml
+#   uv run qwen-sg resume --run-id v1-claude --config configs/v1_claude.yaml
+#   uv run qwen-sg validate --run-id v1-claude --config configs/v1_claude.yaml
+#   uv run qwen-sg export --run-id v1-claude --config configs/v1_claude.yaml --out runs/v1-claude/export
+# ============================================================================
+
+# seed: зерно детерминированной генерации сцен/групп.
+seed: 42
+# target_cases: число публичных входов в корпусе (для v1-пилота — 60).
+target_cases: 60
+# max_candidates: максимум перебираемых кандидатов (>= target_cases).
+max_candidates: 600
+
+# contract_version: технический контракт OpenSpec (v1), не переименовывать.
+contract_version: v1
+# profile_version: версия профиля 31 пары iiwa_arm.
+profile_version: iiwa_arm_31-1.0
+# vocabulary: версия словаря операций/предикатов.
+vocabulary: v1-families-1
+# planner_profile: имя профиля пар планировщиков.
+planner_profile: iiwa_arm_31
+# preference_rules_version: версия эвристических правил предпочтения.
+preference_rules_version: v1-preferences-1
+# prompt_version: версия текстов промптов ролей.
+prompt_version: v1-prompts-7
+# coverage: pilot — разрешён пилот, полный выпуск/50k запрещён.
+coverage: pilot
+
+# splits: распределение 60 входов (сумма = 60).
+splits: {train: 36, validation: 12, test: 12}
+# status_counts: распределение статусов (сумма = 60).
+status_counts: {ready: 50, blocked: 5, clarification_required: 5}
+# ready_family_counts: распределение ready по семействам (сумма = 50).
+ready_family_counts: {transfer: 20, handover: 10, tool_use: 10, composite: 10}
+
+# database_path: SQLite-файл прогона.
+database_path: runs/qwen_sg.sqlite3
+# assembly_catalog: каталог сборки из пакета.
+assembly_catalog: assembly.yaml
+# allow_metered_fallback: запрет скрытого перехода на платный API.
+allow_metered_fallback: false
+
+providers:
+  claude:
+    # driver: claude_cli = запуск официального Claude Code CLI в изолированной папке.
+    driver: claude_cli
+    # auth: cli_login = вход делает сам CLI (claude /login), проект токены не читает.
+    auth: cli_login
+    # billing: subscription = расходуется квота подписки.
+    billing: subscription
+    # model: <-- ЗАМЕНИТЕ на точное имя модели вашей подписки Claude.
+    model: REPLACE_CLAUDE_MODEL
+    # concurrency: параллельные вызовы профиля; для подписки — 1.
+    concurrency: 1
+
+# routes: назначение профиля ролям v1; все 6 ролей обязательны.
+routes:
+  task: [claude]              # формулировка задания оператора
+  task_check: [claude]        # проверка формулировки
+  program: [claude]           # генерация графа v1
+  program_check: [claude]     # независимая проверка графа
+  rationale: [claude]         # краткое обоснование
+  rationale_check: [claude]   # проверка обоснования
+
+budget:
+  # max_attempts_per_stage: попыток на этап (1 — экономно для подписки).
+  max_attempts_per_stage: 1
+  # request_timeout_seconds: тайм-аут одного вызова; если у профиля ниже не задан
+  # timeout_seconds, профиль автоматически наследует это значение.
+  request_timeout_seconds: 300
+  # retry_backoff_seconds: пауза перед повтором временной ошибки.
+  retry_backoff_seconds: 0.05
+  # max_input_per_call: верхний лимит входных токенов (без обрезки данных).
+  max_input_per_call: 65536
+  # max_output_per_call: резерв выхода (без обрезки ответа).
+  max_output_per_call: 8192
+
+export:
+  # variants: direct (чистый JSON) и reasoning (JSON с rationale).
+  variants: [direct, reasoning]
+  # rationale_max_tokens: лимит длины обоснования.
+  rationale_max_tokens: 256
+  # shard_cases: порог шардирования файлов экспорта.
+  shard_cases: 5000
+  # max_seq_length: целевая длина последовательности для check-training.
+  max_seq_length: 16384

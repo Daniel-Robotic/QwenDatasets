@@ -1,0 +1,116 @@
+# ============================================================================
+# Версия v1 · полный пилот (60 входов) через подписку OpenCode Go
+# ============================================================================
+# ЧТО ЗАМЕНИТЬ / СДЕЛАТЬ ПЕРЕД ЗАПУСКОМ:
+#   1) model: REPLACE_OPENCODE_MODEL -> реальная модель вашей подписки OpenCode Go.
+#   2) Задать ключ рабочего пространства Go ТОЛЬКО в терминале:
+#        export OPENCODE_GO_API_KEY='ваш_ключ'
+#   3) В настройках OpenCode Go отключить Use balance/доплату (overage);
+#      в конфиге это подтверждается overage_disabled_confirmed: true.
+#   4) При необходимости поменять database_path.
+#
+# Если у вас не Go-подписка, а OpenCode Console/Zen (расходуемый баланс):
+# используйте configs/v1_api_key.yaml с base_url
+# https://opencode.ai/inference/openai/v1, billing: metered и тарифом.
+#
+# ПРОВЕРКА:
+#   uv run qwen-sg providers check --config configs/v1_opencode.yaml
+#   uv run qwen-sg providers probe --profile opencode --config configs/v1_opencode.yaml
+#
+# БЕСПЛАТНАЯ ПРОВЕРКА:
+#   uv run qwen-sg generate --config configs/v1_opencode.yaml --offline --run-id v1-opencode-offline
+#
+# РЕАЛЬНАЯ ГЕНЕРАЦИЯ (без --offline):
+#   uv run qwen-sg generate --config configs/v1_opencode.yaml --run-id v1-opencode
+#   uv run qwen-sg status --run-id v1-opencode --config configs/v1_opencode.yaml
+#   uv run qwen-sg resume --run-id v1-opencode --config configs/v1_opencode.yaml
+#   uv run qwen-sg validate --run-id v1-opencode --config configs/v1_opencode.yaml
+#   uv run qwen-sg export --run-id v1-opencode --config configs/v1_opencode.yaml --out runs/v1-opencode/export
+# ============================================================================
+
+# seed: зерно детерминированной генерации.
+seed: 42
+# target_cases: число входов (для v1-пилота — 60).
+target_cases: 60
+# max_candidates: максимум кандидатов (>= target_cases).
+max_candidates: 600
+
+# contract_version: технический контракт OpenSpec (v1).
+contract_version: v1
+# profile_version: версия профиля 31 пары iiwa_arm.
+profile_version: iiwa_arm_31-1.0
+# vocabulary: версия словаря операций/предикатов.
+vocabulary: v1-families-1
+# planner_profile: имя профиля пар планировщиков.
+planner_profile: iiwa_arm_31
+# preference_rules_version: версия правил предпочтения.
+preference_rules_version: v1-preferences-1
+# prompt_version: версия текстов промптов.
+prompt_version: v1-prompts-7
+# coverage: pilot — разрешён пилот, полный выпуск/50k запрещён.
+coverage: pilot
+
+# splits: распределение 60 входов (сумма = 60).
+splits: {train: 36, validation: 12, test: 12}
+# status_counts: распределение статусов (сумма = 60).
+status_counts: {ready: 50, blocked: 5, clarification_required: 5}
+# ready_family_counts: распределение ready по семействам (сумма = 50).
+ready_family_counts: {transfer: 20, handover: 10, tool_use: 10, composite: 10}
+
+# database_path: SQLite-файл прогона.
+database_path: runs/qwen_sg.sqlite3
+# assembly_catalog: каталог сборки из пакета.
+assembly_catalog: assembly.yaml
+# allow_metered_fallback: запрет скрытого перехода на другой платный профиль.
+allow_metered_fallback: false
+
+providers:
+  opencode:
+    # driver: openai_compatible = OpenAI-совместимый HTTP endpoint OpenCode Go.
+    driver: openai_compatible
+    # base_url: фиксированный адрес OpenCode Go (не меняйте на Console без смены тарифа).
+    base_url: https://opencode.ai/inference/go/openai/v1
+    # auth: api_key_env = ключ берётся из переменной окружения, не из YAML.
+    auth: api_key_env
+    # api_key_env: имя переменной окружения с ключом Go.
+    api_key_env: OPENCODE_GO_API_KEY
+    # billing: subscription = подписочная квота Go.
+    billing: subscription
+    # overage_disabled_confirmed: подтверждение, что доплата/Use balance отключены.
+    overage_disabled_confirmed: true
+    # model: <-- ЗАМЕНИТЕ на точное имя модели вашей подписки OpenCode Go.
+    model: REPLACE_OPENCODE_MODEL
+    # concurrency: параллельные вызовы; 1 для подписки.
+    concurrency: 1
+
+# routes: все 6 ролей v1 обязательны.
+routes:
+  task: [opencode]
+  task_check: [opencode]
+  program: [opencode]
+  program_check: [opencode]
+  rationale: [opencode]
+  rationale_check: [opencode]
+
+budget:
+  # max_attempts_per_stage: попыток на этап.
+  max_attempts_per_stage: 1
+  # request_timeout_seconds: тайм-аут одного вызова; если у профиля ниже не задан
+  # timeout_seconds, профиль автоматически наследует это значение.
+  request_timeout_seconds: 300
+  # retry_backoff_seconds: пауза перед повтором.
+  retry_backoff_seconds: 0.05
+  # max_input_per_call: лимит входа (без обрезки).
+  max_input_per_call: 65536
+  # max_output_per_call: резерв выхода (без обрезки).
+  max_output_per_call: 8192
+
+export:
+  # variants: direct и reasoning.
+  variants: [direct, reasoning]
+  # rationale_max_tokens: лимит длины обоснования.
+  rationale_max_tokens: 256
+  # shard_cases: порог шардирования.
+  shard_cases: 5000
+  # max_seq_length: целевая длина последовательности.
+  max_seq_length: 16384

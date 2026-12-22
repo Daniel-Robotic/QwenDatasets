@@ -1,0 +1,13 @@
+.venv/
+__pycache__/
+.pytest_cache/
+.hypothesis/
+.ruff_cache/
+.env
+.env.*
+!.env.example
+runs/
+*.sqlite3*
+dist/
+
+bench_runs/

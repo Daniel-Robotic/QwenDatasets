@@ -1,0 +1,93 @@
+# ============================================================================
+# Версия v1 · полный пилот (60 входов) на offline-фикстурах
+# ============================================================================
+# Это бесплатный/безсетевой профиль: ответы — детерминированные offline-фикстуры.
+# Он проверяет весь конвейер, но НЕ качество внешней модели и НЕ заменяет
+# прогон через реального провайдера (Codex/Claude/OpenCode/API).
+#
+# ЗАПУСК:
+#   uv run qwen-sg preflight --config configs/v1_pilot.yaml
+#   uv run qwen-sg generate --config configs/v1_pilot.yaml --offline --run-id v1
+#   uv run qwen-sg validate --run-id v1 --config configs/v1_pilot.yaml
+#   uv run qwen-sg coverage --run-id v1 --config configs/v1_pilot.yaml
+#   uv run qwen-sg token-limits --run-id v1 --config configs/v1_pilot.yaml
+#   uv run qwen-sg export --run-id v1 --config configs/v1_pilot.yaml --out runs/v1/export
+# ============================================================================
+
+# seed: зерно детерминированной генерации сцен/групп.
+seed: 42
+# target_cases: число публичных входов в корпусе (для v1-пилота — 60).
+target_cases: 60
+# max_candidates: максимум перебираемых кандидатов (>= target_cases).
+max_candidates: 600
+
+# contract_version: технический идентификатор контракта OpenSpec (v1).
+contract_version: v1
+# profile_version: версия профиля 31 пары iiwa_arm.
+profile_version: iiwa_arm_31-1.0
+# vocabulary: версия словаря операций/предикатов.
+vocabulary: v1-families-1
+# planner_profile: имя профиля пар планировщиков.
+planner_profile: iiwa_arm_31
+# preference_rules_version: версия правил предпочтения.
+preference_rules_version: v1-preferences-1
+# prompt_version: версия текстов промптов.
+prompt_version: v1-prompts-7
+# coverage: pilot — разрешён пилот, полный выпуск/50k запрещён.
+coverage: pilot
+
+# splits: распределение 60 входов (сумма = 60).
+splits: {train: 36, validation: 12, test: 12}
+# status_counts: распределение статусов (сумма = 60).
+status_counts: {ready: 50, blocked: 5, clarification_required: 5}
+# ready_family_counts: распределение ready по семействам (сумма = 50).
+ready_family_counts: {transfer: 20, handover: 10, tool_use: 10, composite: 10}
+
+# database_path: SQLite-файл прогона.
+database_path: runs/qwen_sg.sqlite3
+# assembly_catalog: каталог сборки из пакета.
+assembly_catalog: assembly.yaml
+# allow_metered_fallback: запрет скрытого перехода на платный API.
+allow_metered_fallback: false
+
+providers:
+  offline:
+    # driver: offline = локальные детерминированные фикстуры без сети и CLI.
+    driver: offline
+    # auth: none = авторизация не нужна.
+    auth: none
+    # billing: local = локальный профиль с нулевой стоимостью.
+    billing: local
+    # model: имя локальной фикстуры (не модель внешнего провайдера).
+    model: offline-fixture
+
+# routes: все 6 ролей v1 идут в offline-профиль.
+routes:
+  task: [offline]
+  task_check: [offline]
+  program: [offline]
+  program_check: [offline]
+  rationale: [offline]
+  rationale_check: [offline]
+
+budget:
+  # max_attempts_per_stage: попыток на этап.
+  max_attempts_per_stage: 3
+  # request_timeout_seconds: тайм-аут вызова.
+  request_timeout_seconds: 60
+  # retry_backoff_seconds: пауза перед повтором временной ошибки.
+  retry_backoff_seconds: 0.05
+  # max_input_per_call: лимит входных токенов (без обрезки данных).
+  max_input_per_call: 65536
+  # max_output_per_call: резерв выходных токенов (без обрезки ответа).
+  max_output_per_call: 8192
+
+export:
+  # variants: direct (чистый JSON) и reasoning (JSON с rationale).
+  variants: [direct, reasoning]
+  # rationale_max_tokens: лимит длины обоснования.
+  rationale_max_tokens: 256
+  # shard_cases: порог шардирования файлов экспорта.
+  shard_cases: 5000
+  # max_seq_length: целевая длина последовательности для check-training.
+  max_seq_length: 16384

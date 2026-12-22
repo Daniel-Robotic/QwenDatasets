@@ -1,0 +1,465 @@
+{
+  "answer": {
+    "edges": [
+      {
+        "from": "approach",
+        "on": "done",
+        "priority": 100,
+        "to": "down"
+      },
+      {
+        "from": "down",
+        "on": "done",
+        "priority": 100,
+        "to": "pick"
+      },
+      {
+        "from": "pick",
+        "on": "done",
+        "priority": 100,
+        "to": "up"
+      },
+      {
+        "exhausted_to": "help",
+        "from": "pick",
+        "max_visits": 1,
+        "on": "failed",
+        "priority": 100,
+        "to": "again"
+      },
+      {
+        "exhausted_to": "help",
+        "from": "up",
+        "max_visits": 3,
+        "on": "done",
+        "priority": 100,
+        "to": "again"
+      },
+      {
+        "from": "carry",
+        "on": "done",
+        "priority": 100,
+        "to": "lower"
+      },
+      {
+        "from": "around",
+        "on": "done",
+        "priority": 100,
+        "to": "lower"
+      },
+      {
+        "from": "lower",
+        "on": "done",
+        "priority": 100,
+        "to": "open"
+      },
+      {
+        "from": "open",
+        "on": "done",
+        "priority": 100,
+        "to": "verify"
+      },
+      {
+        "from": "open",
+        "on": "failed",
+        "priority": 100,
+        "to": "verify"
+      },
+      {
+        "from": "verify",
+        "on": "observed",
+        "priority": 1,
+        "to": "ok",
+        "when": [
+          "placed(sample_cube,Z1)"
+        ]
+      },
+      {
+        "from": "verify",
+        "on": "observed",
+        "priority": 100,
+        "to": "help"
+      },
+      {
+        "from": "*",
+        "on": "unavailable",
+        "priority": 100,
+        "to": "help"
+      },
+      {
+        "exhausted_to": "help",
+        "from": "*",
+        "max_visits": 3,
+        "on": "interrupted",
+        "priority": 100,
+        "to": "stop"
+      },
+      {
+        "from": "stop",
+        "on": "met",
+        "priority": 100,
+        "to": "again"
+      },
+      {
+        "from": "stop",
+        "on": "timeout",
+        "priority": 100,
+        "to": "help"
+      },
+      {
+        "exhausted_to": "help",
+        "from": "*",
+        "max_visits": 2,
+        "on": "plan_failed",
+        "priority": 100,
+        "to": "again"
+      },
+      {
+        "from": "again",
+        "on": "observed",
+        "priority": 1,
+        "to": "new",
+        "when": [
+          "goal_replaced(Z1)"
+        ]
+      },
+      {
+        "from": "again",
+        "on": "observed",
+        "priority": 2,
+        "to": "ok",
+        "when": [
+          "placed(sample_cube,Z1)"
+        ]
+      },
+      {
+        "from": "again",
+        "on": "observed",
+        "priority": 3,
+        "to": "wait",
+        "when": [
+          "zone_occupied(Z1)"
+        ]
+      },
+      {
+        "from": "again",
+        "on": "observed",
+        "priority": 4,
+        "to": "route",
+        "when": [
+          "route_waitable(Z1)"
+        ]
+      },
+      {
+        "exhausted_to": "help",
+        "from": "again",
+        "max_visits": 1,
+        "on": "observed",
+        "priority": 5,
+        "to": "approach",
+        "when": [
+          "motion_permitted()",
+          "pickable(sample_cube)"
+        ]
+      },
+      {
+        "from": "again",
+        "on": "observed",
+        "priority": 6,
+        "to": "up",
+        "when": [
+          "motion_permitted()",
+          "needs_lift(sample_cube)"
+        ]
+      },
+      {
+        "from": "again",
+        "on": "observed",
+        "priority": 7,
+        "to": "carry",
+        "when": [
+          "motion_permitted()",
+          "transfer_ready(sample_cube)",
+          "direct_allowed(Z1)"
+        ]
+      },
+      {
+        "from": "again",
+        "on": "observed",
+        "priority": 8,
+        "to": "around",
+        "when": [
+          "motion_permitted()",
+          "transfer_ready(sample_cube)",
+          "detour_allowed(Z1)"
+        ]
+      },
+      {
+        "from": "again",
+        "on": "observed",
+        "priority": 100,
+        "to": "help"
+      },
+      {
+        "exhausted_to": "help",
+        "from": "wait",
+        "max_visits": 2,
+        "on": "met",
+        "priority": 100,
+        "to": "again"
+      },
+      {
+        "exhausted_to": "help",
+        "from": "route",
+        "max_visits": 2,
+        "on": "met",
+        "priority": 100,
+        "to": "again"
+      },
+      {
+        "from": "*",
+        "on": "timeout",
+        "priority": 100,
+        "to": "help"
+      }
+    ],
+    "entry": "approach",
+    "nodes": [
+      {
+        "action": "approach",
+        "goal_ref": "sample_cube.above",
+        "goal_type": "pose",
+        "id": "approach",
+        "pipeline": "pilz_industrial_motion_planner",
+        "planner": "PTP",
+        "target": "sample_cube",
+        "type": "motion"
+      },
+      {
+        "action": "descend",
+        "goal_ref": "sample_cube.grasp",
+        "goal_type": "pose",
+        "id": "down",
+        "pipeline": "pilz_industrial_motion_planner",
+        "planner": "LIN",
+        "target": "sample_cube",
+        "type": "motion"
+      },
+      {
+        "action": "teleport_pick",
+        "id": "pick",
+        "target": "sample_cube",
+        "type": "action"
+      },
+      {
+        "action": "lift",
+        "goal_ref": "sample_cube.up",
+        "goal_type": "pose",
+        "id": "up",
+        "pipeline": "pilz_industrial_motion_planner",
+        "planner": "LIN",
+        "target": "sample_cube",
+        "type": "motion"
+      },
+      {
+        "action": "transfer",
+        "goal_ref": "Z1.above",
+        "goal_type": "pose",
+        "id": "carry",
+        "pipeline": "pilz_industrial_motion_planner",
+        "planner": "PTP",
+        "target": "Z1",
+        "type": "motion"
+      },
+      {
+        "action": "transfer",
+        "goal_ref": "Z1.above",
+        "goal_type": "pose",
+        "id": "around",
+        "pipeline": "ompl",
+        "planner": "RRTConnect",
+        "target": "Z1",
+        "type": "motion"
+      },
+      {
+        "action": "lower",
+        "goal_ref": "Z1.place",
+        "goal_type": "pose",
+        "id": "lower",
+        "pipeline": "pilz_industrial_motion_planner",
+        "planner": "LIN",
+        "target": "Z1",
+        "type": "motion"
+      },
+      {
+        "action": "release",
+        "id": "open",
+        "target": "sample_cube",
+        "type": "action"
+      },
+      {
+        "action": "verify",
+        "id": "verify",
+        "type": "observe"
+      },
+      {
+        "condition": "stop_confirmed()",
+        "id": "stop",
+        "max_ticks": 3,
+        "type": "wait"
+      },
+      {
+        "action": "refresh_scene",
+        "id": "again",
+        "type": "observe"
+      },
+      {
+        "condition": "zone_clear(Z1)",
+        "id": "wait",
+        "max_ticks": 8,
+        "type": "wait"
+      },
+      {
+        "condition": "route_restored(Z1)",
+        "id": "route",
+        "max_ticks": 8,
+        "type": "wait"
+      },
+      {
+        "id": "new",
+        "reason": "goal_replaced",
+        "type": "replan"
+      },
+      {
+        "id": "help",
+        "reason": "state_unconfirmed_or_recovery_exhausted",
+        "type": "operator"
+      },
+      {
+        "id": "ok",
+        "result": "placed(sample_cube,Z1)",
+        "type": "success"
+      }
+    ],
+    "status": "ready",
+    "version": "v1"
+  },
+  "description": "Действие teleport_pick отсутствует в публичном каталоге и словаре.",
+  "expected_codes": [
+    "ACTION_NOT_IN_CATALOG"
+  ],
+  "public": {
+    "catalog": {
+      "actions": [
+        "approach",
+        "descend",
+        "grasp",
+        "lift",
+        "transfer",
+        "lower",
+        "release",
+        "verify",
+        "refresh_scene"
+      ],
+      "goals": {
+        "Z1.above": [
+          "pose",
+          "Z1",
+          "transfer"
+        ],
+        "Z1.place": [
+          "pose",
+          "Z1",
+          "lower"
+        ],
+        "sample_cube.above": [
+          "pose",
+          "sample_cube",
+          "approach"
+        ],
+        "sample_cube.grasp": [
+          "pose",
+          "sample_cube",
+          "descend"
+        ],
+        "sample_cube.up": [
+          "pose",
+          "sample_cube",
+          "lift"
+        ]
+      },
+      "pairs": [
+        "pilz_industrial_motion_planner/PTP",
+        "pilz_industrial_motion_planner/LIN",
+        "ompl/RRTConnect"
+      ],
+      "vocabulary": "v1-families-1"
+    },
+    "instruction": "Перенеси красный кубик в зону Z1.",
+    "mode": "initial",
+    "requirements": {
+      "linear": [],
+      "preference": "fast_feasible_detour"
+    },
+    "robot": {
+      "active_tool": "sample_patron",
+      "holding": null,
+      "motion_permitted": true,
+      "state": "ready"
+    },
+    "scene": {
+      "fresh": true,
+      "objects": [
+        {
+          "color": "red",
+          "graspable": true,
+          "id": "sample_cube",
+          "type": "cube",
+          "zone": "Z0"
+        },
+        {
+          "id": "sample_worker",
+          "type": "human",
+          "zone": "C9"
+        }
+      ],
+      "relations": [
+        {
+          "clearance": "normal",
+          "detour": true,
+          "direct": true,
+          "from": "Z0",
+          "shared": true,
+          "to": "Z1"
+        }
+      ],
+      "revision": 1,
+      "zones": [
+        {
+          "id": "Z0",
+          "occupied": true
+        },
+        {
+          "id": "Z1",
+          "occupied": false
+        },
+        {
+          "id": "C9",
+          "occupied": true
+        }
+      ]
+    },
+    "tools": [
+      {
+        "available": true,
+        "capabilities": [
+          "grasp",
+          "hold",
+          "release"
+        ],
+        "id": "sample_patron",
+        "installed": true
+      }
+    ]
+  }
+}

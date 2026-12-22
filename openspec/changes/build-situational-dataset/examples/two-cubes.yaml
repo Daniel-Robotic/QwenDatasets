@@ -1,0 +1,83 @@
+public:
+  task: "Передай мне красный и синий кубики. Начни с красного, если к нему есть доступ."
+  catalog: handover_v1
+  objects:
+    - {id: red, type: cube, color: red}
+    - {id: blue, type: cube, color: blue}
+    - {id: station, type: handover_zone}
+    - {id: operator, type: human}
+  robot: {tool: gripper, holding: null}
+  technology: {requires: [], preferences: ["delivered(red)"]}
+answer:
+  version: sg-1
+  status: ready
+  goals: ["delivered(red)", "delivered(blue)"]
+  procedures:
+    give:
+      parameters: [object]
+      steps:
+        - action: move_above
+          target: $object
+          motion:
+            - {planner: ptp, when: ["ptp_allowed($object)"]}
+            - {planner: rrt_connect, when: ["detour_allowed($object)"]}
+          on_failure: suspend
+        - action: descend
+          target: $object
+          motion: [{planner: lin, when: ["linear_clear($object)"]}]
+        - {action: close_gripper, target: $object}
+        - action: ascend
+          motion: [{planner: lin, when: ["lift_clear()"]}]
+        - action: move_to
+          target: station
+          motion: [{planner: ptp, when: ["ptp_allowed(station)"]}]
+        - {action: wait_for_receiver, target: operator, params: {timeout_ticks: 10}, on_failure: operator}
+        - {action: open_gripper, target: $object, on_failure: operator}
+        - {action: confirm_handover, target: $object, on_failure: operator}
+        - action: retreat
+          motion: [{planner: lin, when: ["retreat_clear()"]}]
+  tasks:
+    - id: give_red
+      after: []
+      priority: 1
+      when: ["available(red)", "gripper_empty()"]
+      call: give
+      args: {object: red}
+      result: delivered(red)
+    - id: give_blue
+      after: []
+      priority: 2
+      when: ["available(blue)", "gripper_empty()"]
+      call: give
+      args: {object: blue}
+      result: delivered(blue)
+  on_idle: {wait_ticks: 10, then: replan}
+private:
+  # Независимый эталон. Профиль мира подтверждает успешные действия, пока событие не меняет ответ.
+  required: ["delivered(red)", "delivered(blue)"]
+  traces:
+    - id: nominal
+      events: []
+      expected: {terminal: completed, order: [red, blue]}
+    - id: detour
+      events:
+        - {at: before_approach_red, set: "ptp_allowed(red)", value: false}
+        - {at: before_approach_red, set: "detour_allowed(red)", value: true}
+      expected: {terminal: completed, first_planner: rrt_connect, order: [red, blue]}
+    - id: blocked_mid_approach
+      events:
+        - {at: during_approach_red, set: "available(red)", value: false}
+        - {at: after_retreat_blue, set: "available(red)", value: true}
+      expected: {terminal: completed, order: [blue, red], pauses: 1}
+    - id: occupied
+      events:
+        - {at: after_ascend_red, set: "ptp_allowed(station)", value: false}
+      expected: {terminal: replan_required, holding: red, order: []}
+    - id: unknown_grasp
+      events:
+        - {at: closing_red, set: "grasp_confirmed(red)", value: unknown}
+      expected: {terminal: operator_required, order: []}
+    - id: protection
+      events:
+        - {at: during_approach_red, signal: protective_stop}
+      expected: {terminal: operator_required, order: []}

@@ -1,0 +1,10 @@
+{
+  "kind": "chatml-fixture-1",
+  "auto_empty_think_for_direct": false,
+  "duplicate_open_tag": false,
+  "drop_rationale_text": false,
+  "mask_rationale": false,
+  "omit_end_token": false,
+  "think_tag_mode": "keep",
+  "truncate_response_json_chars": 0
+}

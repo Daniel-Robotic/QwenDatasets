@@ -1,0 +1,2019 @@
+name: cobot_v2
+actions:
+  move_above:
+    purpose: Подойти к объекту сверху перед захватом, передачей или операцией.
+    target_required: true
+    target_types:
+    - cube
+    - bracket
+    - part
+    - panel
+    - plate
+    - tool
+    - dispenser
+    - scanner
+    - marker
+    - label
+    - manual_tool
+    params:
+      offset_z:
+        type: number
+        required: false
+        default: 0.1
+        min: 0.03
+        max: 0.3
+        overridable: true
+        unit: m
+    planners:
+    - pilz/PTP
+    - pilz/LIN
+    - pilz/CIRC
+    - pilz/SEQUENCE
+    - ompl/RRTConnect
+    preconditions:
+    - available($target)
+    effects: []
+    confirmation: available($target)
+    duration_ticks: 2
+    pause_policy: safe_point
+    reentry_policy: restart_approach
+    goal_types:
+    - joints
+    - named
+    - pose
+    - relative
+    - cartesian
+    - circular
+    - sequence
+  descend:
+    purpose: Линейно опуститься к объекту.
+    target_required: true
+    target_types:
+    - cube
+    - bracket
+    - part
+    - panel
+    - plate
+    - manual_tool
+    params: {}
+    planners:
+    - pilz/LIN
+    - pilz/PTP
+    preconditions:
+    - available($target)
+    effects: []
+    confirmation: available($target)
+    duration_ticks: 1
+    pause_policy: safe_point
+    reentry_policy: restart_approach
+    goal_types:
+    - pose
+    - relative
+    - named
+  close_gripper:
+    purpose: Закрыть захват на выбранном предмете.
+    target_required: true
+    target_types:
+    - cube
+    - bracket
+    - part
+    - plate
+    - manual_tool
+    params: {}
+    planners: []
+    preconditions:
+    - gripper_empty()
+    effects:
+    - grasp_confirmed($target)
+    confirmation: grasp_confirmed($target)
+    duration_ticks: 1
+    pause_policy: safe_point
+    reentry_policy: restart_approach
+    motion_policy: forbidden
+  ascend:
+    purpose: Поднять удерживаемый предмет.
+    target_required: false
+    target_types: []
+    params: {}
+    planners:
+    - pilz/LIN
+    preconditions: []
+    effects: []
+    confirmation: lift_clear()
+    duration_ticks: 1
+    pause_policy: safe_point
+    reentry_policy: restart_approach
+    goal_types:
+    - pose
+    - named
+    motion_policy: required
+  move_to:
+    purpose: Перенести предмет в зону передачи или к месту укладки.
+    target_required: true
+    target_types:
+    - handover_zone
+    - seat
+    params: {}
+    planners:
+    - pilz/PTP
+    - ompl/RRTConnect
+    preconditions: []
+    effects: []
+    confirmation: ptp_allowed($target)
+    duration_ticks: 1
+    pause_policy: safe_point
+    reentry_policy: restart_approach
+    goal_types:
+    - joints
+    - pose
+    - named
+    motion_policy: required
+  wait_for_receiver:
+    purpose: Дождаться подтверждённой готовности получателя.
+    target_required: true
+    target_types:
+    - human
+    params:
+      timeout_ticks:
+        type: integer
+        required: false
+        default: 10
+        min: 1
+        max: 100
+        overridable: true
+        unit: tick
+    planners: []
+    preconditions: []
+    effects:
+    - receiver_ready($target)
+    confirmation: receiver_ready($target)
+    duration_ticks: 1
+    pause_policy: safe_point
+    reentry_policy: restart_approach
+    motion_policy: forbidden
+  open_gripper:
+    purpose: Отпустить предмет в руку получателя.
+    target_required: true
+    target_types:
+    - cube
+    - bracket
+    - part
+    - plate
+    - manual_tool
+    params: {}
+    planners: []
+    preconditions:
+    - receiver_ready($receiver)
+    effects:
+    - released($target)
+    confirmation: released($target)
+    duration_ticks: 1
+    pause_policy: safe_point
+    reentry_policy: restart_approach
+    motion_policy: forbidden
+  confirm_handover:
+    purpose: Независимо подтвердить получение переданного предмета.
+    target_required: true
+    target_types:
+    - cube
+    - bracket
+    - part
+    - plate
+    - manual_tool
+    params: {}
+    planners: []
+    preconditions:
+    - released($target)
+    effects:
+    - delivered($target)
+    confirmation: delivered($target)
+    duration_ticks: 1
+    pause_policy: safe_point
+    reentry_policy: restart_approach
+    motion_policy: forbidden
+  retreat:
+    purpose: Отвести инструмент после завершения действия.
+    target_required: false
+    target_types: []
+    params: {}
+    planners:
+    - pilz/LIN
+    - pilz/PTP
+    preconditions: []
+    effects:
+    - retreated($station)
+    confirmation: retreat_clear()
+    duration_ticks: 1
+    pause_policy: safe_point
+    reentry_policy: restart_approach
+    goal_types:
+    - pose
+    - relative
+    motion_policy: required
+  trajectory_import:
+    purpose: 'Операция сохранённой траектории: trajectory_import.'
+    target_required: true
+    target_types: []
+    params: {}
+    planners: []
+    preconditions: []
+    effects: []
+    confirmation: ''
+    duration_ticks: 1
+    pause_policy: safe_point
+    reentry_policy: restart_approach
+    motion_policy: forbidden
+  trajectory_validate:
+    purpose: 'Операция сохранённой траектории: trajectory_validate.'
+    target_required: true
+    target_types: []
+    params: {}
+    planners: []
+    preconditions: []
+    effects: []
+    confirmation: ''
+    duration_ticks: 1
+    pause_policy: safe_point
+    reentry_policy: restart_approach
+    motion_policy: forbidden
+  trajectory_smooth:
+    purpose: 'Операция сохранённой траектории: trajectory_smooth.'
+    target_required: true
+    target_types: []
+    params: {}
+    planners: []
+    preconditions: []
+    effects: []
+    confirmation: ''
+    duration_ticks: 1
+    pause_policy: safe_point
+    reentry_policy: restart_approach
+    motion_policy: forbidden
+  trajectory_retime:
+    purpose: 'Операция сохранённой траектории: trajectory_retime.'
+    target_required: true
+    target_types: []
+    params: {}
+    planners: []
+    preconditions: []
+    effects: []
+    confirmation: ''
+    duration_ticks: 1
+    pause_policy: safe_point
+    reentry_policy: restart_approach
+    motion_policy: forbidden
+  trajectory_export:
+    purpose: 'Операция сохранённой траектории: trajectory_export.'
+    target_required: true
+    target_types: []
+    params: {}
+    planners: []
+    preconditions: []
+    effects: []
+    confirmation: ''
+    duration_ticks: 1
+    pause_policy: safe_point
+    reentry_policy: restart_approach
+    motion_policy: forbidden
+  trajectory_execute:
+    purpose: 'Операция сохранённой траектории: trajectory_execute.'
+    target_required: true
+    target_types: []
+    params: {}
+    planners: []
+    preconditions: []
+    effects: []
+    confirmation: ''
+    duration_ticks: 1
+    pause_policy: safe_point
+    reentry_policy: restart_approach
+    motion_policy: forbidden
+  trajectory_delete:
+    purpose: 'Операция сохранённой траектории: trajectory_delete.'
+    target_required: true
+    target_types: []
+    params: {}
+    planners: []
+    preconditions: []
+    effects: []
+    confirmation: ''
+    duration_ticks: 1
+    pause_policy: safe_point
+    reentry_policy: restart_approach
+    motion_policy: forbidden
+  servo_start:
+    purpose: 'Потоковое управление Servo: servo_start.'
+    target_required: true
+    target_types: []
+    params: &id001
+      sequence:
+        type: integer
+        required: false
+        min: 0
+        max: 1000000000
+        overridable: true
+      timeout_s:
+        type: number
+        required: false
+        min: 0.0
+        max: 2.0
+        overridable: true
+        unit: s
+    planners: []
+    preconditions: []
+    effects: []
+    confirmation: ''
+    duration_ticks: 1
+    pause_policy: safe_point
+    reentry_policy: restart_approach
+    motion_policy: forbidden
+  servo_joints:
+    purpose: 'Потоковое управление Servo: servo_joints.'
+    target_required: true
+    target_types: []
+    params: *id001
+    planners: []
+    preconditions: []
+    effects: []
+    confirmation: ''
+    duration_ticks: 1
+    pause_policy: safe_point
+    reentry_policy: restart_approach
+    motion_policy: forbidden
+  servo_twist:
+    purpose: 'Потоковое управление Servo: servo_twist.'
+    target_required: true
+    target_types: []
+    params: *id001
+    planners: []
+    preconditions: []
+    effects: []
+    confirmation: ''
+    duration_ticks: 1
+    pause_policy: safe_point
+    reentry_policy: restart_approach
+    motion_policy: forbidden
+  servo_pose:
+    purpose: 'Потоковое управление Servo: servo_pose.'
+    target_required: true
+    target_types: []
+    params: *id001
+    planners: []
+    preconditions: []
+    effects: []
+    confirmation: ''
+    duration_ticks: 1
+    pause_policy: safe_point
+    reentry_policy: restart_approach
+    motion_policy: forbidden
+  servo_status:
+    purpose: 'Потоковое управление Servo: servo_status.'
+    target_required: true
+    target_types: []
+    params: *id001
+    planners: []
+    preconditions: []
+    effects: []
+    confirmation: ''
+    duration_ticks: 1
+    pause_policy: safe_point
+    reentry_policy: restart_approach
+    motion_policy: forbidden
+  servo_stop:
+    purpose: Остановить поток Servo.
+    target_required: false
+    target_types: []
+    params: *id001
+    planners: []
+    preconditions: []
+    effects: []
+    confirmation: ''
+    duration_ticks: 1
+    pause_policy: safe_point
+    reentry_policy: restart_approach
+    motion_policy: forbidden
+  cancel:
+    purpose: 'Управляющее действие: cancel.'
+    target_required: false
+    target_types: []
+    params: {}
+    planners: []
+    preconditions: []
+    effects: []
+    confirmation: ''
+    duration_ticks: 1
+    pause_policy: safe_point
+    reentry_policy: restart_approach
+    motion_policy: forbidden
+  stop:
+    purpose: 'Управляющее действие: stop.'
+    target_required: false
+    target_types: []
+    params: {}
+    planners: []
+    preconditions: []
+    effects: []
+    confirmation: ''
+    duration_ticks: 1
+    pause_policy: safe_point
+    reentry_policy: restart_approach
+    motion_policy: forbidden
+  stop_and_lock:
+    purpose: 'Управляющее действие: stop_and_lock.'
+    target_required: false
+    target_types: []
+    params: {}
+    planners: []
+    preconditions: []
+    effects: []
+    confirmation: ''
+    duration_ticks: 1
+    pause_policy: safe_point
+    reentry_policy: restart_approach
+    motion_policy: forbidden
+  reset:
+    purpose: 'Управляющее действие: reset.'
+    target_required: false
+    target_types: []
+    params: {}
+    planners: []
+    preconditions: []
+    effects: []
+    confirmation: ''
+    duration_ticks: 1
+    pause_policy: safe_point
+    reentry_policy: restart_approach
+    motion_policy: forbidden
+  simulation_reset:
+    purpose: 'Управляющее действие: simulation_reset.'
+    target_required: false
+    target_types: []
+    params: {}
+    planners: []
+    preconditions: []
+    effects: []
+    confirmation: ''
+    duration_ticks: 1
+    pause_policy: safe_point
+    reentry_policy: restart_approach
+    motion_policy: forbidden
+  mark_point:
+    purpose: Поставить метку на деталь.
+    target_required: true
+    target_types:
+    - plate
+    - panel
+    - label
+    - part
+    params: {}
+    planners: []
+    preconditions: []
+    effects: []
+    confirmation: mark_confirmed($target)
+    duration_ticks: 1
+    pause_policy: safe_point
+    reentry_policy: restart_approach
+    motion_policy: forbidden
+  scan_label:
+    purpose: Считать маркировку.
+    target_required: true
+    target_types:
+    - label
+    - plate
+    - part
+    - panel
+    params: {}
+    planners: []
+    preconditions: []
+    effects: []
+    confirmation: code_read($target)
+    duration_ticks: 1
+    pause_policy: safe_point
+    reentry_policy: restart_approach
+    motion_policy: forbidden
+  dispense_path:
+    purpose: Нанести состав по разрешённому контуру.
+    target_required: true
+    target_types:
+    - panel
+    - plate
+    - part
+    - label
+    params: {}
+    planners:
+    - pilz/LIN
+    preconditions: []
+    effects: []
+    confirmation: application_confirmed($target)
+    duration_ticks: 1
+    pause_policy: safe_point
+    reentry_policy: restart_approach
+    motion_policy: required
+    goal_types:
+    - pose
+  mount_tool:
+    purpose: Установить инструмент.
+    target_required: true
+    target_types:
+    - tool
+    - dispenser
+    - scanner
+    - marker
+    params: {}
+    planners: []
+    preconditions: []
+    effects: []
+    confirmation: tool_mounted($target)
+    duration_ticks: 1
+    pause_policy: safe_point
+    reentry_policy: restart_approach
+    motion_policy: forbidden
+  dismount_tool:
+    purpose: Снять инструмент.
+    target_required: true
+    target_types:
+    - tool
+    - dispenser
+    - scanner
+    - marker
+    params: {}
+    planners: []
+    preconditions: []
+    effects: []
+    confirmation: tool_dismounted($target)
+    duration_ticks: 1
+    pause_policy: safe_point
+    reentry_policy: restart_approach
+    motion_policy: forbidden
+  place_on_seat:
+    purpose: Положить деталь на место.
+    target_required: true
+    target_types:
+    - part
+    - bracket
+    - plate
+    - lid
+    - cube
+    - container
+    - manual_tool
+    params: &id002
+      seat:
+        type: string
+        required: false
+        overridable: true
+    planners: []
+    preconditions: []
+    effects: []
+    confirmation: placed($target,$seat)
+    duration_ticks: 1
+    pause_policy: safe_point
+    reentry_policy: restart_approach
+    motion_policy: forbidden
+  confirm_placement:
+    purpose: Подтвердить размещение.
+    target_required: true
+    target_types:
+    - part
+    - bracket
+    - plate
+    - lid
+    - cube
+    - container
+    - manual_tool
+    params: *id002
+    planners: []
+    preconditions: []
+    effects: []
+    confirmation: placement_confirmed($target,$seat)
+    duration_ticks: 1
+    pause_policy: safe_point
+    reentry_policy: restart_approach
+    motion_policy: forbidden
+planners:
+  pilz/PTP:
+    purpose: Пара pilz/PTP.
+    constraints: []
+  pilz/LIN:
+    purpose: Пара pilz/LIN.
+    constraints: []
+  pilz/CIRC:
+    purpose: Пара pilz/CIRC.
+    constraints: []
+  pilz/SEQUENCE:
+    purpose: Пара pilz/SEQUENCE.
+    constraints: []
+  ompl/RRTConnect:
+    purpose: Пара ompl/RRTConnect.
+    constraints: []
+predicates:
+  available:
+    arg_types:
+    - object
+    description: Объект доступен.
+  ptp_allowed:
+    arg_types:
+    - object
+    description: PTP разрешён.
+  detour_allowed:
+    arg_types:
+    - object
+    description: Обход разрешён.
+  linear_clear:
+    arg_types:
+    - object
+    description: Линейный участок чист.
+  lift_clear:
+    arg_types: []
+    description: Подъём чист.
+  retreat_clear:
+    arg_types: []
+    description: Отвод чист.
+  gripper_empty:
+    arg_types: []
+    description: Захват пуст.
+  delivered:
+    arg_types:
+    - object
+    description: Предмет передан.
+  grasp_confirmed:
+    arg_types:
+    - object
+    description: Захват подтверждён.
+  released:
+    arg_types:
+    - object
+    description: Предмет отпущен.
+  receiver_ready:
+    arg_types:
+    - object
+    description: Получатель готов.
+  retreated:
+    arg_types:
+    - object
+    description: Отвод завершён.
+  holding:
+    arg_types:
+    - object
+    description: Предмет удерживается.
+  placed:
+    arg_types:
+    - object
+    - object
+    description: Предмет размещён.
+  protective_stop:
+    arg_types: []
+    description: Защитный останов.
+  approved_path:
+    arg_types:
+    - object
+    description: Предикат approved_path.
+  approved_mode:
+    arg_types:
+    - object
+    description: Предикат approved_mode.
+  scan_pose:
+    arg_types:
+    - object
+    description: Предикат scan_pose.
+  approved_point:
+    arg_types:
+    - object
+    description: Предикат approved_point.
+  mark_confirmed:
+    arg_types:
+    - object
+    description: Предикат mark_confirmed.
+  code_read:
+    arg_types:
+    - object
+    description: Предикат code_read.
+  application_confirmed:
+    arg_types:
+    - object
+    description: Предикат application_confirmed.
+  tool_mounted:
+    arg_types:
+    - object
+    description: Предикат tool_mounted.
+  tool_dismounted:
+    arg_types:
+    - object
+    description: Предикат tool_dismounted.
+  simple_placement_allowed:
+    arg_types:
+    - object
+    - object
+    description: Предикат simple_placement_allowed.
+  seat_free:
+    arg_types:
+    - object
+    description: Предикат seat_free.
+  pose_known:
+    arg_types:
+    - object
+    description: Предикат pose_known.
+  operation_unavailable:
+    arg_types:
+    - identifier
+    description: Предикат operation_unavailable.
+  servo_ok:
+    arg_types: []
+    description: Предикат servo_ok.
+  operation_confirmed:
+    arg_types:
+    - object
+    description: Предикат operation_confirmed.
+  placement_confirmed:
+    arg_types:
+    - object
+    - object
+    description: Предикат placement_confirmed.
+profiles:
+  move_above:
+    offset_z:
+      value: 0.1
+      unit: m
+      min: 0.03
+      max: 0.3
+      overridable: true
+motion_profile:
+  schema_version: cobot-registry-1
+  profile_version: cobot-dev-0a8ab33a-partial-1
+  code_version: 0a8ab33a340810f5fb217b9dcfcbe73d69f31b52
+  source: local-fixture:/api/v1/planners,/planners/pipelines,/positions,/tools,/robot/limits,/robot/frames
+  hash: sha256:48b351d557a20c165234e8315a28a08be3eebc06f145c6f8928ebb85ab53c2f3
+  pairs:
+    pilz/PTP:
+      pipeline: pilz
+      planner: PTP
+      original_pipeline_id: pilz_industrial_motion_planner
+      original_pair_id: pilz_industrial_motion_planner/PTP
+      supported_goals:
+      - joints
+      - pose
+      - named
+      - relative
+      capabilities:
+      - plan
+      parameters:
+      - velocity_scale
+      - acceleration_scale
+      - planning_time
+    pilz/LIN:
+      pipeline: pilz
+      planner: LIN
+      original_pipeline_id: pilz_industrial_motion_planner
+      original_pair_id: pilz_industrial_motion_planner/LIN
+      supported_goals:
+      - pose
+      - relative
+      - named
+      capabilities:
+      - plan
+      parameters:
+      - velocity_scale
+      - acceleration_scale
+      - planning_time
+    pilz/CIRC:
+      pipeline: pilz
+      planner: CIRC
+      original_pipeline_id: pilz_industrial_motion_planner
+      original_pair_id: pilz_industrial_motion_planner/CIRC
+      supported_goals:
+      - pose
+      - circular
+      capabilities:
+      - plan
+      parameters:
+      - velocity_scale
+      - acceleration_scale
+      - planning_time
+    pilz/SEQUENCE:
+      pipeline: pilz
+      planner: SEQUENCE
+      original_pipeline_id: pilz_industrial_motion_planner
+      original_pair_id: pilz_industrial_motion_planner/SEQUENCE
+      supported_goals:
+      - sequence
+      capabilities:
+      - plan
+      - sequence
+      parameters:
+      - velocity_scale
+      - acceleration_scale
+      - planning_time
+    ompl/RRTConnect:
+      pipeline: ompl
+      planner: RRTConnect
+      original_pipeline_id: ompl
+      original_pair_id: ompl/RRTConnect
+      supported_goals:
+      - joints
+      - pose
+      - named
+      - relative
+      - cartesian
+      capabilities:
+      - plan
+      - cartesian_path
+      parameters:
+      - velocity_scale
+      - acceleration_scale
+      - planning_time
+  supported_goals:
+  - joints
+  - named
+  - pose
+  - relative
+  - cartesian
+  - circular
+  - sequence
+  capabilities:
+  - plan
+  - cartesian_path
+  - sequence
+  - relative_tcp
+  - parallel_compare
+  - servo
+  - trajectory
+  - plan_only
+  - plan_and_execute
+  parameters:
+    velocity_scale:
+      type: number
+      min: 0.0
+      max: 1.0
+      unit: ratio
+      required: false
+      default: null
+      overridable: true
+    acceleration_scale:
+      type: number
+      min: 0.0
+      max: 1.0
+      unit: ratio
+      required: false
+      default: null
+      overridable: true
+    planning_time:
+      type: number
+      min: 0.0
+      max: 60.0
+      unit: s
+      required: false
+      default: null
+      overridable: true
+  constraints:
+    joint_groups:
+      iiwa:
+        joint_names:
+        - joint1
+        - joint2
+        - joint3
+        - joint4
+        - joint5
+        - joint6
+        - joint7
+        lower:
+        - -2.967
+        - -2.094
+        - -2.967
+        - -2.094
+        - -2.967
+        - -2.094
+        - -3.054
+        upper:
+        - 2.967
+        - 2.094
+        - 2.967
+        - 2.094
+        - 2.967
+        - 2.094
+        - 3.054
+        units: rad
+    velocity_scale_min: 0.0
+    velocity_scale_max: 1.0
+    acceleration_scale_min: 0.0
+    acceleration_scale_max: 1.0
+    planning_time_min: 0.0
+    planning_time_max: 60.0
+    cartesian_completeness_min: 0.999
+    cartesian_step_m: 0.01
+    max_blend_m: 0.05
+    servo_ttl_min: 0.0
+    servo_ttl_max: 2.0
+    servo_timeout_min: 0.0
+    servo_timeout_max: 2.0
+    parallel_timeout_max: 60.0
+  frames:
+    world:
+      kind: world
+      parent: null
+    base_link:
+      kind: base_link
+      parent: world
+    tcp:
+      kind: tcp
+      parent: base_link
+    camera:
+      kind: sensor
+      parent: null
+  tools:
+  - gripper
+  - dispenser
+  - scanner
+  - marker
+  named_targets:
+    pre_work:
+      kind: motion
+      goal_type: joints
+      object: null
+      purpose: Домашняя конфигурация перед работой.
+      frame_id: base_link
+      available: true
+      allowed_actions:
+      - move_above
+      orientation_known: false
+      geometry_flags:
+      - joint_goal
+      group: iiwa
+      contour_refs: []
+      cycle_refs: []
+      exact_contact: false
+      trusted: true
+      formats: []
+      returned_versions: {}
+      initial_version: null
+      profile_ref: null
+      command_kind: null
+      joint_names: []
+      velocities: null
+      offsets: null
+      linear: null
+      angular: null
+      pose_ref: null
+    work:
+      kind: named_position
+      goal_type: named
+      object: null
+      purpose: Именованная рабочая позиция из /positions.
+      frame_id: base_link
+      available: true
+      allowed_actions:
+      - move_above
+      orientation_known: false
+      geometry_flags: []
+      group: null
+      contour_refs: []
+      cycle_refs: []
+      exact_contact: false
+      trusted: true
+      formats: []
+      returned_versions: {}
+      initial_version: null
+      profile_ref: null
+      command_kind: null
+      joint_names: []
+      velocities: null
+      offsets: null
+      linear: null
+      angular: null
+      pose_ref: null
+    approach_bracket:
+      kind: motion
+      goal_type: pose
+      object: bracket
+      purpose: Свободный подвод к кронштейну.
+      frame_id: base_link
+      available: true
+      allowed_actions:
+      - move_above
+      - descend
+      orientation_known: true
+      geometry_flags:
+      - pose_goal
+      - orientation_known
+      group: null
+      contour_refs: []
+      cycle_refs: []
+      exact_contact: false
+      trusted: true
+      formats: []
+      returned_versions: {}
+      initial_version: null
+      profile_ref: null
+      command_kind: null
+      joint_names: []
+      velocities: null
+      offsets: null
+      linear: null
+      angular: null
+      pose_ref: null
+    entry:
+      kind: motion
+      goal_type: pose
+      object: null
+      purpose: Начало контура/цикла.
+      frame_id: base_link
+      available: true
+      allowed_actions:
+      - move_above
+      - descend
+      orientation_known: true
+      geometry_flags:
+      - pose_goal
+      group: null
+      contour_refs: []
+      cycle_refs: []
+      exact_contact: false
+      trusted: true
+      formats: []
+      returned_versions: {}
+      initial_version: null
+      profile_ref: null
+      command_kind: null
+      joint_names: []
+      velocities: null
+      offsets: null
+      linear: null
+      angular: null
+      pose_ref: null
+    mid:
+      kind: motion
+      goal_type: pose
+      object: null
+      purpose: Промежуточная точка контура.
+      frame_id: base_link
+      available: true
+      allowed_actions:
+      - move_above
+      orientation_known: true
+      geometry_flags:
+      - pose_goal
+      group: null
+      contour_refs: []
+      cycle_refs: []
+      exact_contact: false
+      trusted: true
+      formats: []
+      returned_versions: {}
+      initial_version: null
+      profile_ref: null
+      command_kind: null
+      joint_names: []
+      velocities: null
+      offsets: null
+      linear: null
+      angular: null
+      pose_ref: null
+    exit:
+      kind: motion
+      goal_type: pose
+      object: null
+      purpose: Конечная точка контура.
+      frame_id: base_link
+      available: true
+      allowed_actions:
+      - move_above
+      orientation_known: true
+      geometry_flags:
+      - pose_goal
+      group: null
+      contour_refs: []
+      cycle_refs: []
+      exact_contact: false
+      trusted: true
+      formats: []
+      returned_versions: {}
+      initial_version: null
+      profile_ref: null
+      command_kind: null
+      joint_names: []
+      velocities: null
+      offsets: null
+      linear: null
+      angular: null
+      pose_ref: null
+    arc_end:
+      kind: motion
+      goal_type: pose
+      object: bracket
+      purpose: Конец дуги.
+      frame_id: base_link
+      available: true
+      allowed_actions:
+      - move_above
+      orientation_known: true
+      geometry_flags:
+      - pose_goal
+      group: null
+      contour_refs: []
+      cycle_refs: []
+      exact_contact: false
+      trusted: true
+      formats: []
+      returned_versions: {}
+      initial_version: null
+      profile_ref: null
+      command_kind: null
+      joint_names: []
+      velocities: null
+      offsets: null
+      linear: null
+      angular: null
+      pose_ref: null
+    arc_center:
+      kind: motion
+      goal_type: pose
+      object: null
+      purpose: Центр дуги.
+      frame_id: base_link
+      available: true
+      allowed_actions:
+      - move_above
+      orientation_known: true
+      geometry_flags:
+      - pose_goal
+      group: null
+      contour_refs: []
+      cycle_refs: []
+      exact_contact: false
+      trusted: true
+      formats: []
+      returned_versions: {}
+      initial_version: null
+      profile_ref: null
+      command_kind: null
+      joint_names: []
+      velocities: null
+      offsets: null
+      linear: null
+      angular: null
+      pose_ref: null
+    arc_mid:
+      kind: motion
+      goal_type: pose
+      object: null
+      purpose: Промежуточная точка дуги.
+      frame_id: base_link
+      available: true
+      allowed_actions:
+      - move_above
+      orientation_known: true
+      geometry_flags:
+      - pose_goal
+      group: null
+      contour_refs: []
+      cycle_refs: []
+      exact_contact: false
+      trusted: true
+      formats: []
+      returned_versions: {}
+      initial_version: null
+      profile_ref: null
+      command_kind: null
+      joint_names: []
+      velocities: null
+      offsets: null
+      linear: null
+      angular: null
+      pose_ref: null
+    relative_offset:
+      kind: motion
+      goal_type: relative
+      object: null
+      purpose: Непосредственное смещение в tcp.
+      frame_id: tcp
+      available: true
+      allowed_actions:
+      - move_above
+      - descend
+      - retreat
+      orientation_known: false
+      geometry_flags:
+      - relative_tcp
+      group: null
+      contour_refs: []
+      cycle_refs: []
+      exact_contact: false
+      trusted: true
+      formats: []
+      returned_versions: {}
+      initial_version: null
+      profile_ref: null
+      command_kind: null
+      joint_names: []
+      velocities: null
+      offsets: null
+      linear: null
+      angular: null
+      pose_ref: null
+    contour_part:
+      kind: motion
+      goal_type: cartesian
+      object: bracket
+      purpose: Упорядоченный контур детали.
+      frame_id: base_link
+      available: true
+      allowed_actions:
+      - move_above
+      orientation_known: true
+      geometry_flags:
+      - cartesian_contour
+      group: null
+      contour_refs:
+      - entry
+      - mid
+      - exit
+      cycle_refs: []
+      exact_contact: false
+      trusted: true
+      formats: []
+      returned_versions: {}
+      initial_version: null
+      profile_ref: null
+      command_kind: null
+      joint_names: []
+      velocities: null
+      offsets: null
+      linear: null
+      angular: null
+      pose_ref: null
+    approach_cycle:
+      kind: motion
+      goal_type: sequence
+      object: null
+      purpose: Разрешённый цикл подвода.
+      frame_id: base_link
+      available: true
+      allowed_actions:
+      - move_above
+      orientation_known: false
+      geometry_flags:
+      - sequence_cycle
+      group: null
+      contour_refs: []
+      cycle_refs:
+      - pre_work
+      - entry
+      - exit
+      exact_contact: false
+      trusted: true
+      formats: []
+      returned_versions: {}
+      initial_version: null
+      profile_ref: null
+      command_kind: null
+      joint_names: []
+      velocities: null
+      offsets: null
+      linear: null
+      angular: null
+      pose_ref: null
+  profiles:
+    normal:
+      velocity_scale: 0.5
+      acceleration_scale: 0.5
+      planning_time: 10.0
+      timeout: 10.0
+      allowed_parameters:
+      - velocity_scale
+      - acceleration_scale
+      - planning_time
+    slow:
+      velocity_scale: 0.2
+      acceleration_scale: 0.2
+      planning_time: 20.0
+      timeout: 20.0
+      allowed_parameters:
+      - velocity_scale
+      - acceleration_scale
+      - planning_time
+    compare:
+      velocity_scale: 0.3
+      acceleration_scale: 0.3
+      planning_time: 15.0
+      timeout: 15.0
+      allowed_parameters:
+      - velocity_scale
+      - acceleration_scale
+      - planning_time
+  coverage: partial
+  gaps:
+  - chomp/CHOMP
+  - ompl/AORRTC
+  - ompl/BFMT
+  - ompl/BKPIECE
+  - ompl/BiEST
+  - ompl/CForest
+  - ompl/EST
+  - ompl/FMT
+  - ompl/InformedRRTstar
+  - ompl/KPIECE
+  - ompl/LBKPIECE
+  - ompl/LazyPRM
+  - ompl/LazyPRMstar
+  - ompl/Lightning
+  - ompl/PDST
+  - ompl/PRM
+  - ompl/PRMstar
+  - ompl/ProjEST
+  - ompl/RRT
+  - ompl/RRTXstatic
+  - ompl/RRTsharp
+  - ompl/RRTstar
+  - ompl/SBL
+  - ompl/STRIDE
+  - ompl/Thunder
+  - stomp/STOMP
+targets:
+  pre_work:
+    kind: motion
+    goal_type: joints
+    object: null
+    purpose: Домашняя конфигурация перед работой.
+    frame_id: base_link
+    available: true
+    allowed_actions:
+    - move_above
+    orientation_known: false
+    geometry_flags:
+    - joint_goal
+    group: iiwa
+    contour_refs: []
+    cycle_refs: []
+    exact_contact: false
+    trusted: true
+    formats: []
+    returned_versions: {}
+    initial_version: null
+    profile_ref: null
+    command_kind: null
+    joint_names: []
+    velocities: null
+    offsets: null
+    linear: null
+    angular: null
+    pose_ref: null
+  work:
+    kind: named_position
+    goal_type: named
+    object: null
+    purpose: Именованная рабочая позиция из /positions.
+    frame_id: base_link
+    available: true
+    allowed_actions:
+    - move_above
+    orientation_known: false
+    geometry_flags: []
+    group: null
+    contour_refs: []
+    cycle_refs: []
+    exact_contact: false
+    trusted: true
+    formats: []
+    returned_versions: {}
+    initial_version: null
+    profile_ref: null
+    command_kind: null
+    joint_names: []
+    velocities: null
+    offsets: null
+    linear: null
+    angular: null
+    pose_ref: null
+  approach_bracket:
+    kind: motion
+    goal_type: pose
+    object: bracket
+    purpose: Свободный подвод к кронштейну.
+    frame_id: base_link
+    available: true
+    allowed_actions:
+    - move_above
+    - descend
+    orientation_known: true
+    geometry_flags:
+    - pose_goal
+    - orientation_known
+    group: null
+    contour_refs: []
+    cycle_refs: []
+    exact_contact: false
+    trusted: true
+    formats: []
+    returned_versions: {}
+    initial_version: null
+    profile_ref: null
+    command_kind: null
+    joint_names: []
+    velocities: null
+    offsets: null
+    linear: null
+    angular: null
+    pose_ref: null
+  entry:
+    kind: motion
+    goal_type: pose
+    object: null
+    purpose: Начало контура/цикла.
+    frame_id: base_link
+    available: true
+    allowed_actions:
+    - move_above
+    - descend
+    orientation_known: true
+    geometry_flags:
+    - pose_goal
+    group: null
+    contour_refs: []
+    cycle_refs: []
+    exact_contact: false
+    trusted: true
+    formats: []
+    returned_versions: {}
+    initial_version: null
+    profile_ref: null
+    command_kind: null
+    joint_names: []
+    velocities: null
+    offsets: null
+    linear: null
+    angular: null
+    pose_ref: null
+  mid:
+    kind: motion
+    goal_type: pose
+    object: null
+    purpose: Промежуточная точка контура.
+    frame_id: base_link
+    available: true
+    allowed_actions:
+    - move_above
+    orientation_known: true
+    geometry_flags:
+    - pose_goal
+    group: null
+    contour_refs: []
+    cycle_refs: []
+    exact_contact: false
+    trusted: true
+    formats: []
+    returned_versions: {}
+    initial_version: null
+    profile_ref: null
+    command_kind: null
+    joint_names: []
+    velocities: null
+    offsets: null
+    linear: null
+    angular: null
+    pose_ref: null
+  exit:
+    kind: motion
+    goal_type: pose
+    object: null
+    purpose: Конечная точка контура.
+    frame_id: base_link
+    available: true
+    allowed_actions:
+    - move_above
+    orientation_known: true
+    geometry_flags:
+    - pose_goal
+    group: null
+    contour_refs: []
+    cycle_refs: []
+    exact_contact: false
+    trusted: true
+    formats: []
+    returned_versions: {}
+    initial_version: null
+    profile_ref: null
+    command_kind: null
+    joint_names: []
+    velocities: null
+    offsets: null
+    linear: null
+    angular: null
+    pose_ref: null
+  arc_end:
+    kind: motion
+    goal_type: pose
+    object: bracket
+    purpose: Конец дуги.
+    frame_id: base_link
+    available: true
+    allowed_actions:
+    - move_above
+    orientation_known: true
+    geometry_flags:
+    - pose_goal
+    group: null
+    contour_refs: []
+    cycle_refs: []
+    exact_contact: false
+    trusted: true
+    formats: []
+    returned_versions: {}
+    initial_version: null
+    profile_ref: null
+    command_kind: null
+    joint_names: []
+    velocities: null
+    offsets: null
+    linear: null
+    angular: null
+    pose_ref: null
+  arc_center:
+    kind: motion
+    goal_type: pose
+    object: null
+    purpose: Центр дуги.
+    frame_id: base_link
+    available: true
+    allowed_actions:
+    - move_above
+    orientation_known: true
+    geometry_flags:
+    - pose_goal
+    group: null
+    contour_refs: []
+    cycle_refs: []
+    exact_contact: false
+    trusted: true
+    formats: []
+    returned_versions: {}
+    initial_version: null
+    profile_ref: null
+    command_kind: null
+    joint_names: []
+    velocities: null
+    offsets: null
+    linear: null
+    angular: null
+    pose_ref: null
+  arc_mid:
+    kind: motion
+    goal_type: pose
+    object: null
+    purpose: Промежуточная точка дуги.
+    frame_id: base_link
+    available: true
+    allowed_actions:
+    - move_above
+    orientation_known: true
+    geometry_flags:
+    - pose_goal
+    group: null
+    contour_refs: []
+    cycle_refs: []
+    exact_contact: false
+    trusted: true
+    formats: []
+    returned_versions: {}
+    initial_version: null
+    profile_ref: null
+    command_kind: null
+    joint_names: []
+    velocities: null
+    offsets: null
+    linear: null
+    angular: null
+    pose_ref: null
+  relative_offset:
+    kind: motion
+    goal_type: relative
+    object: null
+    purpose: Непосредственное смещение в tcp.
+    frame_id: tcp
+    available: true
+    allowed_actions:
+    - move_above
+    - descend
+    - retreat
+    orientation_known: false
+    geometry_flags:
+    - relative_tcp
+    group: null
+    contour_refs: []
+    cycle_refs: []
+    exact_contact: false
+    trusted: true
+    formats: []
+    returned_versions: {}
+    initial_version: null
+    profile_ref: null
+    command_kind: null
+    joint_names: []
+    velocities: null
+    offsets: null
+    linear: null
+    angular: null
+    pose_ref: null
+  contour_part:
+    kind: motion
+    goal_type: cartesian
+    object: bracket
+    purpose: Упорядоченный контур детали.
+    frame_id: base_link
+    available: true
+    allowed_actions:
+    - move_above
+    orientation_known: true
+    geometry_flags:
+    - cartesian_contour
+    group: null
+    contour_refs:
+    - entry
+    - mid
+    - exit
+    cycle_refs: []
+    exact_contact: false
+    trusted: true
+    formats: []
+    returned_versions: {}
+    initial_version: null
+    profile_ref: null
+    command_kind: null
+    joint_names: []
+    velocities: null
+    offsets: null
+    linear: null
+    angular: null
+    pose_ref: null
+  approach_cycle:
+    kind: motion
+    goal_type: sequence
+    object: null
+    purpose: Разрешённый цикл подвода.
+    frame_id: base_link
+    available: true
+    allowed_actions:
+    - move_above
+    orientation_known: false
+    geometry_flags:
+    - sequence_cycle
+    group: null
+    contour_refs: []
+    cycle_refs:
+    - pre_work
+    - entry
+    - exit
+    exact_contact: false
+    trusted: true
+    formats: []
+    returned_versions: {}
+    initial_version: null
+    profile_ref: null
+    command_kind: null
+    joint_names: []
+    velocities: null
+    offsets: null
+    linear: null
+    angular: null
+    pose_ref: null
+  seam_path:
+    kind: trajectory
+    purpose: Сохранённая траектория шва.
+    available: true
+    allowed_actions:
+    - trajectory_import
+    - trajectory_validate
+    - trajectory_smooth
+    - trajectory_retime
+    - trajectory_export
+    - trajectory_execute
+    - trajectory_delete
+    trusted: true
+    formats:
+    - json
+    - csv
+    returned_versions:
+      trajectory_import: v1
+      trajectory_validate: v1
+      trajectory_smooth: v2
+      trajectory_retime: v3
+    initial_version: v1
+  untrusted_path:
+    kind: trajectory
+    purpose: Недоверенный источник.
+    available: true
+    allowed_actions:
+    - trajectory_import
+    - trajectory_validate
+    - trajectory_smooth
+    - trajectory_retime
+    - trajectory_export
+    - trajectory_execute
+    - trajectory_delete
+    trusted: false
+    formats:
+    - json
+    returned_versions:
+      trajectory_import: v1
+    initial_version: v1
+  yaml_path:
+    kind: trajectory
+    purpose: Неподдерживаемый формат.
+    available: true
+    allowed_actions:
+    - trajectory_import
+    trusted: true
+    formats:
+    - yaml
+    returned_versions:
+      trajectory_import: v1
+    initial_version: v1
+  servo_normal:
+    kind: servo_profile
+    purpose: Профиль потоковой сессии.
+    available: true
+    allowed_actions:
+    - servo_start
+    - servo_status
+    - servo_stop
+  servo_cmd_joints:
+    kind: servo_command
+    purpose: Команда суставов.
+    available: true
+    allowed_actions:
+    - servo_joints
+    command_kind: joints
+    joint_names:
+    - joint1
+    - joint2
+    - joint3
+    - joint4
+    - joint5
+    - joint6
+    - joint7
+    velocities:
+    - 0.1
+    - 0.1
+    - 0.1
+    - 0.1
+    - 0.1
+    - 0.1
+    - 0.1
+  servo_cmd_twist:
+    kind: servo_command
+    purpose: Команда скручивания TCP.
+    available: true
+    allowed_actions:
+    - servo_twist
+    command_kind: twist
+    frame_id: base_link
+    linear:
+    - 0.01
+    - 0.0
+    - 0.0
+    angular:
+    - 0.0
+    - 0.0
+    - 0.1
+  servo_cmd_pose:
+    kind: servo_command
+    purpose: Команда потоковой позы.
+    available: true
+    allowed_actions:
+    - servo_pose
+    command_kind: pose
+    pose_ref: approach_bracket
+    frame_id: base_link
+  generic_pose:
+    kind: motion
+    goal_type: pose
+    object: null
+    purpose: Общая поза.
+    frame_id: base_link
+    available: true
+    allowed_actions:
+    - move_above
+    - descend
+    - ascend
+    - retreat
+    - move_to
+    - dispense_path
+    orientation_known: true
+    geometry_flags: &id003
+    - pose_goal
+    group: null
+    contour_refs: &id004 []
+    cycle_refs: &id005 []
+    exact_contact: false
+    trusted: true
+    formats: &id006 []
+    returned_versions: &id007 {}
+    initial_version: null
+    profile_ref: null
+    command_kind: null
+    joint_names: &id008 []
+    velocities: null
+    offsets: null
+    linear: null
+    angular: null
+    pose_ref: null
+  lift_pose:
+    kind: motion
+    goal_type: pose
+    object: null
+    purpose: Подъём/отвод инструмента.
+    frame_id: base_link
+    available: true
+    allowed_actions:
+    - ascend
+    - retreat
+    - move_above
+    orientation_known: true
+    geometry_flags: *id003
+    group: null
+    contour_refs: *id004
+    cycle_refs: *id005
+    exact_contact: false
+    trusted: true
+    formats: *id006
+    returned_versions: *id007
+    initial_version: null
+    profile_ref: null
+    command_kind: null
+    joint_names: *id008
+    velocities: null
+    offsets: null
+    linear: null
+    angular: null
+    pose_ref: null
+  transfer_pose:
+    kind: motion
+    goal_type: pose
+    object: null
+    purpose: Перенос к зоне или месту.
+    frame_id: base_link
+    available: true
+    allowed_actions:
+    - move_to
+    - move_above
+    - retreat
+    orientation_known: true
+    geometry_flags: *id003
+    group: null
+    contour_refs: *id004
+    cycle_refs: *id005
+    exact_contact: false
+    trusted: true
+    formats: *id006
+    returned_versions: *id007
+    initial_version: null
+    profile_ref: null
+    command_kind: null
+    joint_names: *id008
+    velocities: null
+    offsets: null
+    linear: null
+    angular: null
+    pose_ref: null
+  seat_pose:
+    kind: motion
+    goal_type: pose
+    object: null
+    purpose: Позиция места укладки.
+    frame_id: base_link
+    available: true
+    allowed_actions:
+    - move_to
+    - descend
+    - move_above
+    - retreat
+    orientation_known: true
+    geometry_flags: *id003
+    group: null
+    contour_refs: *id004
+    cycle_refs: *id005
+    exact_contact: false
+    trusted: true
+    formats: *id006
+    returned_versions: *id007
+    initial_version: null
+    profile_ref: null
+    command_kind: null
+    joint_names: *id008
+    velocities: null
+    offsets: null
+    linear: null
+    angular: null
+    pose_ref: null
+  arc_generic:
+    kind: motion
+    goal_type: pose
+    object: null
+    purpose: Конец дуги для любого объекта.
+    frame_id: base_link
+    available: true
+    allowed_actions:
+    - move_above
+    - descend
+    orientation_known: true
+    geometry_flags: *id003
+    group: null
+    contour_refs: *id004
+    cycle_refs: *id005
+    exact_contact: false
+    trusted: true
+    formats: *id006
+    returned_versions: *id007
+    initial_version: null
+    profile_ref: null
+    command_kind: null
+    joint_names: *id008
+    velocities: null
+    offsets: null
+    linear: null
+    angular: null
+    pose_ref: null
+  contour_generic:
+    kind: motion
+    goal_type: cartesian
+    object: null
+    purpose: Упорядоченный контур.
+    frame_id: base_link
+    available: true
+    allowed_actions:
+    - move_above
+    orientation_known: true
+    geometry_flags:
+    - cartesian_contour
+    group: null
+    contour_refs:
+    - entry
+    - mid
+    - exit
+    cycle_refs: *id005
+    exact_contact: false
+    trusted: true
+    formats: *id006
+    returned_versions: *id007
+    initial_version: null
+    profile_ref: null
+    command_kind: null
+    joint_names: *id008
+    velocities: null
+    offsets: null
+    linear: null
+    angular: null
+    pose_ref: null
+  cycle_generic:
+    kind: motion
+    goal_type: sequence
+    object: null
+    purpose: Разрешённый цикл подвода.
+    frame_id: base_link
+    available: true
+    allowed_actions:
+    - move_above
+    orientation_known: false
+    geometry_flags:
+    - sequence_cycle
+    group: null
+    contour_refs: *id004
+    cycle_refs:
+    - pre_work
+    - entry
+    - exit
+    exact_contact: false
+    trusted: true
+    formats: *id006
+    returned_versions: *id007
+    initial_version: null
+    profile_ref: null
+    command_kind: null
+    joint_names: *id008
+    velocities: null
+    offsets: null
+    linear: null
+    angular: null
+    pose_ref: null
+controls:
+  cancel:
+    description: Отменить конкретную локальную задачу.
+    target_mode: task
+    target_required: true
+  stop:
+    description: Остановить движение с приоритетом над очередью.
+    target_mode: none
+    target_required: false
+  stop_and_lock:
+    description: Остановить и заблокировать движение.
+    target_mode: none
+    target_required: false
+  servo_stop:
+    description: Остановить поток и сверить состояние.
+    target_mode: servo_profile
+    target_required: false
+  reset:
+    description: Сбросить движение после устранения причины.
+    target_mode: none
+    target_required: false
+  simulation_reset:
+    description: Сбросить симуляцию с новой эпохой сцены.
+    target_mode: none
+    target_required: false

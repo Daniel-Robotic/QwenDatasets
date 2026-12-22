@@ -1,0 +1,114 @@
+# ============================================================================
+# Версия v1 · полный пилот (60 входов) для Google/Antigravity-подписки
+# ============================================================================
+# ВАЖНО ПРО ДРАЙВЕР:
+#   В проекте есть CLI-драйвер gemini_cli (официальный Google Gemini CLI).
+#   Отдельного драйвера для бинарника `agy` / Antigravity CLI пока нет.
+#   Этот файл использует gemini_cli как Google-подписочный CLI.
+#   Если у вас именно отдельный `agy` CLI — этот профиль не подойдёт:
+#   используйте configs/v1_api_key.yaml через доступный base_url/ключ
+#   или попросите добавить драйвер antigravity_cli.
+#
+# ЧТО ЗАМЕНИТЬ ПЕРЕД ЗАПУСКОМ:
+#   1) model: REPLACE_ANTIGRAVITY_MODEL -> модель вашей Google/Antigravity-подписки.
+#   2) Установить и один раз войти в Google Gemini CLI (`gemini`).
+#   3) При необходимости указать путь к исполняемому файлу: executable: /путь/к/gemini
+#   4) При необходимости поменять database_path.
+#
+# ПРОВЕРКА:
+#   uv run qwen-sg providers check --config configs/v1_antigravity.yaml
+#   uv run qwen-sg providers probe --profile antigravity --config configs/v1_antigravity.yaml
+#
+# БЕСПЛАТНАЯ ПРОВЕРКА:
+#   uv run qwen-sg generate --config configs/v1_antigravity.yaml --offline --run-id v1-antigravity-offline
+#
+# РЕАЛЬНАЯ ГЕНЕРАЦИЯ (без --offline):
+#   uv run qwen-sg generate --config configs/v1_antigravity.yaml --run-id v1-antigravity
+#   uv run qwen-sg status --run-id v1-antigravity --config configs/v1_antigravity.yaml
+#   uv run qwen-sg resume --run-id v1-antigravity --config configs/v1_antigravity.yaml
+#   uv run qwen-sg validate --run-id v1-antigravity --config configs/v1_antigravity.yaml
+#   uv run qwen-sg export --run-id v1-antigravity --config configs/v1_antigravity.yaml --out runs/v1-antigravity/export
+# ============================================================================
+
+# seed: зерно детерминированной генерации сцен/групп.
+seed: 42
+# target_cases: число публичных входов (для v1-пилота — 60).
+target_cases: 60
+# max_candidates: максимум перебираемых кандидатов (>= target_cases).
+max_candidates: 600
+
+# contract_version: технический контракт OpenSpec (v1).
+contract_version: v1
+# profile_version: версия профиля 31 пары iiwa_arm.
+profile_version: iiwa_arm_31-1.0
+# vocabulary: версия словаря операций/предикатов.
+vocabulary: v1-families-1
+# planner_profile: имя профиля пар планировщиков.
+planner_profile: iiwa_arm_31
+# preference_rules_version: версия правил предпочтения.
+preference_rules_version: v1-preferences-1
+# prompt_version: версия текстов промптов.
+prompt_version: v1-prompts-7
+# coverage: pilot — разрешён пилот, полный выпуск/50k запрещён.
+coverage: pilot
+
+# splits: распределение 60 входов (сумма = 60).
+splits: {train: 36, validation: 12, test: 12}
+# status_counts: распределение статусов (сумма = 60).
+status_counts: {ready: 50, blocked: 5, clarification_required: 5}
+# ready_family_counts: распределение ready по семействам (сумма = 50).
+ready_family_counts: {transfer: 20, handover: 10, tool_use: 10, composite: 10}
+
+# database_path: SQLite-файл прогона.
+database_path: runs/qwen_sg.sqlite3
+# assembly_catalog: каталог сборки из пакета.
+assembly_catalog: assembly.yaml
+# allow_metered_fallback: запрет скрытого перехода на платный API.
+allow_metered_fallback: false
+
+providers:
+  antigravity:
+    # driver: gemini_cli = официальный Google Gemini CLI (не agy).
+    driver: gemini_cli
+    # auth: cli_login = вход через Google в CLI; проект токены не читает.
+    auth: cli_login
+    # billing: subscription = квота Google-подписки.
+    billing: subscription
+    # model: <-- ЗАМЕНИТЕ на точное имя модели вашей подписки.
+    model: REPLACE_ANTIGRAVITY_MODEL
+    # concurrency: параллельные вызовы; 1 для подписки.
+    concurrency: 1
+    # executable: необязательно; путь к бинарнику, если он не называется `gemini`.
+    # executable: /полный/путь/к/gemini
+
+# routes: все 6 ролей v1 обязательны.
+routes:
+  task: [antigravity]
+  task_check: [antigravity]
+  program: [antigravity]
+  program_check: [antigravity]
+  rationale: [antigravity]
+  rationale_check: [antigravity]
+
+budget:
+  # max_attempts_per_stage: попыток на этап.
+  max_attempts_per_stage: 1
+  # request_timeout_seconds: тайм-аут одного вызова; если у профиля ниже не задан
+  # timeout_seconds, профиль автоматически наследует это значение.
+  request_timeout_seconds: 300
+  # retry_backoff_seconds: пауза перед повтором.
+  retry_backoff_seconds: 0.05
+  # max_input_per_call: лимит входа (без обрезки).
+  max_input_per_call: 65536
+  # max_output_per_call: резерв выхода (без обрезки).
+  max_output_per_call: 8192
+
+export:
+  # variants: direct и reasoning.
+  variants: [direct, reasoning]
+  # rationale_max_tokens: лимит длины обоснования.
+  rationale_max_tokens: 256
+  # shard_cases: порог шардирования.
+  shard_cases: 5000
+  # max_seq_length: целевая длина последовательности.
+  max_seq_length: 16384

@@ -1,0 +1,17 @@
+{
+  "note": "Synthetic offline fixture of /api/v1/robot/limits (not a real Cobot capture).",
+  "joint_groups": {
+    "iiwa": {
+      "joint_names": ["joint1", "joint2", "joint3", "joint4", "joint5", "joint6", "joint7"],
+      "lower": [-2.967, -2.094, -2.967, -2.094, -2.967, -2.094, -3.054],
+      "upper": [2.967, 2.094, 2.967, 2.094, 2.967, 2.094, 3.054],
+      "units": "rad"
+    }
+  },
+  "cartesian_completeness_min": 0.999,
+  "cartesian_step_m": 0.01,
+  "max_blend_m": 0.05,
+  "servo_ttl_max": 2.0,
+  "servo_timeout_max": 2.0,
+  "parallel_timeout_max": 60.0
+}

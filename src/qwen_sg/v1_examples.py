@@ -1,0 +1,1392 @@
+"""Four independent verified v1 program examples (prompt revision 2).
+
+Each example is standalone data: its public input and validated v1 answer are
+checked with the same strict models, static graph validator and planner rules
+as model answers.  They contain no hidden checks, expected terminals, group ids
+or split data, and are used only in the ``program`` system prompt as the
+corresponding family example.
+"""
+
+from __future__ import annotations
+
+import copy
+from functools import lru_cache
+from typing import Any
+
+from qwen_sg.models import StrictModel
+from qwen_sg.v1_models import (
+    V1Answer,
+    V1Blocked,
+    V1ClarificationRequired,
+    V1PublicCase,
+    V1Ready,
+    parse_v1_public,
+    validate_v1_data,
+)
+
+EXAMPLE_FAMILIES: tuple[str, ...] = ("transfer", "handover", "tool_use", "composite")
+
+_RAW_EXAMPLES: dict[str, dict[str, Any]] = {'composite': {'answer': {'edges': [{'from': 'mount_marker',
+                                     'on': 'done',
+                                     'priority': 100,
+                                     'to': 'mark'},
+                                    {'exhausted_to': 'help',
+                                     'from': 'mount_marker',
+                                     'max_visits': 2,
+                                     'on': 'failed',
+                                     'priority': 100,
+                                     'to': 'again'},
+                                    {'from': 'mark',
+                                     'on': 'done',
+                                     'priority': 100,
+                                     'to': 'confirm_mark'},
+                                    {'exhausted_to': 'help',
+                                     'from': 'mark',
+                                     'max_visits': 2,
+                                     'on': 'failed',
+                                     'priority': 100,
+                                     'to': 'again'},
+                                    {'from': 'confirm_mark',
+                                     'on': 'observed',
+                                     'priority': 1,
+                                     'to': 'mount_patron',
+                                     'when': ['mark_confirmed(sample_marker)']},
+                                    {'from': 'confirm_mark',
+                                     'on': 'observed',
+                                     'priority': 100,
+                                     'to': 'help'},
+                                    {'from': 'mount_patron',
+                                     'on': 'done',
+                                     'priority': 100,
+                                     'to': 'approach'},
+                                    {'exhausted_to': 'help',
+                                     'from': 'mount_patron',
+                                     'max_visits': 2,
+                                     'on': 'failed',
+                                     'priority': 100,
+                                     'to': 'again'},
+                                    {'from': 'approach',
+                                     'on': 'done',
+                                     'priority': 100,
+                                     'to': 'down'},
+                                    {'from': 'down', 'on': 'done', 'priority': 100, 'to': 'pick'},
+                                    {'from': 'pick', 'on': 'done', 'priority': 100, 'to': 'up'},
+                                    {'exhausted_to': 'help',
+                                     'from': 'pick',
+                                     'max_visits': 1,
+                                     'on': 'failed',
+                                     'priority': 100,
+                                     'to': 'again'},
+                                    {'exhausted_to': 'help',
+                                     'from': 'up',
+                                     'max_visits': 3,
+                                     'on': 'done',
+                                     'priority': 100,
+                                     'to': 'again'},
+                                    {'from': 'carry', 'on': 'done', 'priority': 100, 'to': 'lower'},
+                                    {'from': 'around',
+                                     'on': 'done',
+                                     'priority': 100,
+                                     'to': 'lower'},
+                                    {'from': 'lower', 'on': 'done', 'priority': 100, 'to': 'open'},
+                                    {'from': 'open', 'on': 'done', 'priority': 100, 'to': 'verify'},
+                                    {'from': 'open',
+                                     'on': 'failed',
+                                     'priority': 100,
+                                     'to': 'verify'},
+                                    {'from': 'verify',
+                                     'on': 'observed',
+                                     'priority': 1,
+                                     'to': 'ok',
+                                     'when': ['placed(sample_part,C1)']},
+                                    {'from': 'verify',
+                                     'on': 'observed',
+                                     'priority': 100,
+                                     'to': 'help'},
+                                    {'from': '*',
+                                     'on': 'unavailable',
+                                     'priority': 100,
+                                     'to': 'help'},
+                                    {'exhausted_to': 'help',
+                                     'from': '*',
+                                     'max_visits': 3,
+                                     'on': 'interrupted',
+                                     'priority': 100,
+                                     'to': 'stop'},
+                                    {'from': 'stop', 'on': 'met', 'priority': 100, 'to': 'again'},
+                                    {'from': 'stop',
+                                     'on': 'timeout',
+                                     'priority': 100,
+                                     'to': 'help'},
+                                    {'exhausted_to': 'help',
+                                     'from': '*',
+                                     'max_visits': 2,
+                                     'on': 'plan_failed',
+                                     'priority': 100,
+                                     'to': 'again'},
+                                    {'from': '*', 'on': 'timeout', 'priority': 100, 'to': 'help'},
+                                    {'exhausted_to': 'help',
+                                     'from': 'wait',
+                                     'max_visits': 2,
+                                     'on': 'met',
+                                     'priority': 100,
+                                     'to': 'again'},
+                                    {'exhausted_to': 'help',
+                                     'from': 'route',
+                                     'max_visits': 2,
+                                     'on': 'met',
+                                     'priority': 100,
+                                     'to': 'again'},
+                                    {'from': 'again',
+                                     'on': 'observed',
+                                     'priority': 1,
+                                     'to': 'new',
+                                     'when': ['goal_replaced(C1)']},
+                                    {'from': 'again',
+                                     'on': 'observed',
+                                     'priority': 2,
+                                     'to': 'ok',
+                                     'when': ['placed(sample_part,C1)']},
+                                    {'from': 'again',
+                                     'on': 'observed',
+                                     'priority': 3,
+                                     'to': 'mount_patron',
+                                     'when': ['mark_confirmed(sample_marker)',
+                                              'installed_tool(sample_marker)']},
+                                    {'from': 'again',
+                                     'on': 'observed',
+                                     'priority': 4,
+                                     'to': 'wait',
+                                     'when': ['zone_occupied(C1)']},
+                                    {'from': 'again',
+                                     'on': 'observed',
+                                     'priority': 5,
+                                     'to': 'route',
+                                     'when': ['route_waitable(C1)']},
+                                    {'exhausted_to': 'help',
+                                     'from': 'again',
+                                     'max_visits': 2,
+                                     'on': 'observed',
+                                     'priority': 6,
+                                     'to': 'mark',
+                                     'when': ['motion_permitted()',
+                                              'installed_tool(sample_marker)']},
+                                    {'exhausted_to': 'help',
+                                     'from': 'again',
+                                     'max_visits': 1,
+                                     'on': 'observed',
+                                     'priority': 8,
+                                     'to': 'approach',
+                                     'when': ['motion_permitted()', 'pickable(sample_part)']},
+                                    {'from': 'again',
+                                     'on': 'observed',
+                                     'priority': 9,
+                                     'to': 'up',
+                                     'when': ['motion_permitted()', 'needs_lift(sample_part)']},
+                                    {'from': 'again',
+                                     'on': 'observed',
+                                     'priority': 10,
+                                     'to': 'carry',
+                                     'when': ['motion_permitted()',
+                                              'transfer_ready(sample_part)',
+                                              'direct_allowed(C1)']},
+                                    {'from': 'again',
+                                     'on': 'observed',
+                                     'priority': 11,
+                                     'to': 'around',
+                                     'when': ['motion_permitted()',
+                                              'transfer_ready(sample_part)',
+                                              'detour_allowed(C1)']},
+                                    {'from': 'again',
+                                     'on': 'observed',
+                                     'priority': 100,
+                                     'to': 'help'}],
+                          'entry': 'mount_marker',
+                          'nodes': [{'action': 'change_tool',
+                                     'id': 'mount_marker',
+                                     'target': 'sample_marker',
+                                     'type': 'action'},
+                                    {'action': 'mark_point',
+                                     'id': 'mark',
+                                     'target': 'sample_marker',
+                                     'type': 'action'},
+                                    {'action': 'confirm_tool_use',
+                                     'id': 'confirm_mark',
+                                     'type': 'observe'},
+                                    {'action': 'change_tool',
+                                     'id': 'mount_patron',
+                                     'target': 'sample_patron',
+                                     'type': 'action'},
+                                    {'action': 'approach',
+                                     'goal_ref': 'sample_part.above',
+                                     'goal_type': 'pose',
+                                     'id': 'approach',
+                                     'pipeline': 'pilz_industrial_motion_planner',
+                                     'planner': 'PTP',
+                                     'target': 'sample_part',
+                                     'type': 'motion'},
+                                    {'action': 'descend',
+                                     'goal_ref': 'sample_part.grasp',
+                                     'goal_type': 'pose',
+                                     'id': 'down',
+                                     'pipeline': 'pilz_industrial_motion_planner',
+                                     'planner': 'LIN',
+                                     'target': 'sample_part',
+                                     'type': 'motion'},
+                                    {'action': 'grasp',
+                                     'id': 'pick',
+                                     'target': 'sample_part',
+                                     'type': 'action'},
+                                    {'action': 'lift',
+                                     'goal_ref': 'sample_part.up',
+                                     'goal_type': 'pose',
+                                     'id': 'up',
+                                     'pipeline': 'pilz_industrial_motion_planner',
+                                     'planner': 'LIN',
+                                     'target': 'sample_part',
+                                     'type': 'motion'},
+                                    {'action': 'lower',
+                                     'goal_ref': 'C1.place',
+                                     'goal_type': 'pose',
+                                     'id': 'lower',
+                                     'pipeline': 'pilz_industrial_motion_planner',
+                                     'planner': 'LIN',
+                                     'target': 'C1',
+                                     'type': 'motion'},
+                                    {'action': 'release',
+                                     'id': 'open',
+                                     'target': 'sample_part',
+                                     'type': 'action'},
+                                    {'action': 'verify', 'id': 'verify', 'type': 'observe'},
+                                    {'condition': 'stop_confirmed()',
+                                     'id': 'stop',
+                                     'max_ticks': 3,
+                                     'type': 'wait'},
+                                    {'action': 'refresh_scene', 'id': 'again', 'type': 'observe'},
+                                    {'condition': 'zone_clear(C1)',
+                                     'id': 'wait',
+                                     'max_ticks': 8,
+                                     'type': 'wait'},
+                                    {'condition': 'route_restored(C1)',
+                                     'id': 'route',
+                                     'max_ticks': 8,
+                                     'type': 'wait'},
+                                    {'id': 'help',
+                                     'reason': 'state_unconfirmed_or_recovery_exhausted',
+                                     'type': 'operator'},
+                                    {'id': 'ok',
+                                     'result': 'placed(sample_part,C1)',
+                                     'type': 'success'},
+                                    {'action': 'transfer',
+                                     'goal_ref': 'C1.above',
+                                     'goal_type': 'pose',
+                                     'id': 'carry',
+                                     'pipeline': 'pilz_industrial_motion_planner',
+                                     'planner': 'PTP',
+                                     'target': 'C1',
+                                     'type': 'motion'},
+                                    {'action': 'transfer',
+                                     'goal_ref': 'C1.above',
+                                     'goal_type': 'pose',
+                                     'id': 'around',
+                                     'pipeline': 'ompl',
+                                     'planner': 'RRTConnect',
+                                     'target': 'C1',
+                                     'type': 'motion'},
+                                    {'id': 'new', 'reason': 'goal_replaced', 'type': 'replan'}],
+                          'status': 'ready',
+                          'version': 'v1'},
+               'family': 'composite',
+               'public': {'catalog': {'actions': ['approach',
+                                                  'descend',
+                                                  'grasp',
+                                                  'lift',
+                                                  'transfer',
+                                                  'lower',
+                                                  'release',
+                                                  'verify',
+                                                  'refresh_scene',
+                                                  'change_tool',
+                                                  'mark_point',
+                                                  'confirm_tool_use'],
+                                      'goals': {'C1.above': ['pose', 'C1', 'transfer'],
+                                                'C1.place': ['pose', 'C1', 'lower'],
+                                                'sample_part.above': ['pose',
+                                                                      'sample_part',
+                                                                      'approach'],
+                                                'sample_part.grasp': ['pose',
+                                                                      'sample_part',
+                                                                      'descend'],
+                                                'sample_part.up': ['pose', 'sample_part', 'lift']},
+                                      'pairs': ['pilz_industrial_motion_planner/PTP',
+                                                'pilz_industrial_motion_planner/LIN',
+                                                'ompl/RRTConnect'],
+                                      'vocabulary': 'v1-families-1'},
+                          'instruction': 'Отметь жёлтую деталь маркером и положи в зону C1.',
+                          'mode': 'initial',
+                          'requirements': {'linear': [], 'preference': 'fast_feasible_detour'},
+                          'robot': {'active_tool': 'sample_patron',
+                                    'holding': None,
+                                    'motion_permitted': True,
+                                    'state': 'ready'},
+                          'scene': {'fresh': True,
+                                    'objects': [{'color': 'yellow',
+                                                 'graspable': True,
+                                                 'id': 'sample_part',
+                                                 'type': 'part',
+                                                 'zone': 'C0'},
+                                                {'id': 'sample_worker',
+                                                 'type': 'human',
+                                                 'zone': 'C9'}],
+                                    'relations': [{'clearance': 'normal',
+                                                   'detour': True,
+                                                   'direct': True,
+                                                   'from': 'C0',
+                                                   'shared': True,
+                                                   'to': 'C1'}],
+                                    'revision': 1,
+                                    'zones': [{'id': 'C0', 'occupied': True},
+                                              {'id': 'C1', 'occupied': False},
+                                              {'id': 'C9', 'occupied': True}]},
+                          'tools': [{'available': True,
+                                     'capabilities': ['grasp', 'hold', 'release'],
+                                     'change_method': 'manual_swap',
+                                     'change_permission': True,
+                                     'id': 'sample_patron',
+                                     'installed': True},
+                                    {'available': True,
+                                     'capabilities': ['mark'],
+                                     'change_method': 'manual_swap',
+                                     'change_permission': True,
+                                     'id': 'sample_marker',
+                                     'installed': False}]}},
+ 'handover': {'answer': {'edges': [{'from': 'approach',
+                                    'on': 'done',
+                                    'priority': 100,
+                                    'to': 'down'},
+                                   {'from': 'down', 'on': 'done', 'priority': 100, 'to': 'pick'},
+                                   {'from': 'pick', 'on': 'done', 'priority': 100, 'to': 'up'},
+                                   {'exhausted_to': 'help',
+                                    'from': 'pick',
+                                    'max_visits': 1,
+                                    'on': 'failed',
+                                    'priority': 100,
+                                    'to': 'again'},
+                                   {'exhausted_to': 'help',
+                                    'from': 'up',
+                                    'max_visits': 3,
+                                    'on': 'done',
+                                    'priority': 100,
+                                    'to': 'again'},
+                                   {'from': 'carry',
+                                    'on': 'done',
+                                    'priority': 100,
+                                    'to': 'request'},
+                                   {'from': 'around',
+                                    'on': 'done',
+                                    'priority': 100,
+                                    'to': 'request'},
+                                   {'from': 'request',
+                                    'on': 'done',
+                                    'priority': 100,
+                                    'to': 'receiver'},
+                                   {'exhausted_to': 'help',
+                                    'from': 'request',
+                                    'max_visits': 1,
+                                    'on': 'failed',
+                                    'priority': 100,
+                                    'to': 'again'},
+                                   {'from': 'receiver',
+                                    'on': 'done',
+                                    'priority': 100,
+                                    'to': 'handover'},
+                                   {'exhausted_to': 'help',
+                                    'from': 'receiver',
+                                    'max_visits': 1,
+                                    'on': 'failed',
+                                    'priority': 100,
+                                    'to': 'again'},
+                                   {'from': 'handover',
+                                    'on': 'done',
+                                    'priority': 100,
+                                    'to': 'give'},
+                                   {'from': 'give', 'on': 'done', 'priority': 100, 'to': 'confirm'},
+                                   {'from': 'give',
+                                    'on': 'failed',
+                                    'priority': 100,
+                                    'to': 'confirm'},
+                                   {'from': 'confirm',
+                                    'on': 'observed',
+                                    'priority': 1,
+                                    'to': 'ok',
+                                    'when': ['handed_over(sample_cube,H1)']},
+                                   {'from': 'confirm',
+                                    'on': 'observed',
+                                    'priority': 100,
+                                    'to': 'help'},
+                                   {'from': '*',
+                                    'on': 'unavailable',
+                                    'priority': 100,
+                                    'to': 'help'},
+                                   {'exhausted_to': 'help',
+                                    'from': '*',
+                                    'max_visits': 3,
+                                    'on': 'interrupted',
+                                    'priority': 100,
+                                    'to': 'stop'},
+                                   {'from': 'stop', 'on': 'met', 'priority': 100, 'to': 'again'},
+                                   {'from': 'stop', 'on': 'timeout', 'priority': 100, 'to': 'help'},
+                                   {'exhausted_to': 'help',
+                                    'from': '*',
+                                    'max_visits': 2,
+                                    'on': 'plan_failed',
+                                    'priority': 100,
+                                    'to': 'again'},
+                                   {'from': '*', 'on': 'timeout', 'priority': 100, 'to': 'help'},
+                                   {'from': 'again',
+                                    'on': 'observed',
+                                    'priority': 1,
+                                    'to': 'new',
+                                    'when': ['goal_replaced(H1)']},
+                                   {'from': 'again',
+                                    'on': 'observed',
+                                    'priority': 2,
+                                    'to': 'ok',
+                                    'when': ['handed_over(sample_cube,H1)']},
+                                   {'from': 'again',
+                                    'on': 'observed',
+                                    'priority': 3,
+                                    'to': 'wait',
+                                    'when': ['zone_occupied(H1)']},
+                                   {'from': 'again',
+                                    'on': 'observed',
+                                    'priority': 4,
+                                    'to': 'route',
+                                    'when': ['route_waitable(H1)']},
+                                   {'exhausted_to': 'help',
+                                    'from': 'again',
+                                    'max_visits': 1,
+                                    'on': 'observed',
+                                    'priority': 5,
+                                    'to': 'handover',
+                                    'when': ['motion_permitted()',
+                                             'receiver_ready(H1)',
+                                             'holding(sample_cube)',
+                                             'at_transfer(H1)']},
+                                   {'exhausted_to': 'help',
+                                    'from': 'again',
+                                    'max_visits': 1,
+                                    'on': 'observed',
+                                    'priority': 6,
+                                    'to': 'approach',
+                                    'when': ['motion_permitted()', 'pickable(sample_cube)']},
+                                   {'from': 'again',
+                                    'on': 'observed',
+                                    'priority': 7,
+                                    'to': 'up',
+                                    'when': ['motion_permitted()', 'needs_lift(sample_cube)']},
+                                   {'from': 'again',
+                                    'on': 'observed',
+                                    'priority': 8,
+                                    'to': 'carry',
+                                    'when': ['motion_permitted()',
+                                             'transfer_ready(sample_cube)',
+                                             'direct_allowed(H1)']},
+                                   {'from': 'again',
+                                    'on': 'observed',
+                                    'priority': 9,
+                                    'to': 'around',
+                                    'when': ['motion_permitted()',
+                                             'transfer_ready(sample_cube)',
+                                             'detour_allowed(H1)']},
+                                   {'from': 'again',
+                                    'on': 'observed',
+                                    'priority': 100,
+                                    'to': 'help'},
+                                   {'exhausted_to': 'help',
+                                    'from': 'wait',
+                                    'max_visits': 2,
+                                    'on': 'met',
+                                    'priority': 100,
+                                    'to': 'again'},
+                                   {'exhausted_to': 'help',
+                                    'from': 'route',
+                                    'max_visits': 2,
+                                    'on': 'met',
+                                    'priority': 100,
+                                    'to': 'again'}],
+                         'entry': 'approach',
+                         'nodes': [{'action': 'approach',
+                                    'goal_ref': 'sample_cube.above',
+                                    'goal_type': 'pose',
+                                    'id': 'approach',
+                                    'pipeline': 'pilz_industrial_motion_planner',
+                                    'planner': 'PTP',
+                                    'target': 'sample_cube',
+                                    'type': 'motion'},
+                                   {'action': 'descend',
+                                    'goal_ref': 'sample_cube.grasp',
+                                    'goal_type': 'pose',
+                                    'id': 'down',
+                                    'pipeline': 'pilz_industrial_motion_planner',
+                                    'planner': 'LIN',
+                                    'target': 'sample_cube',
+                                    'type': 'motion'},
+                                   {'action': 'grasp',
+                                    'id': 'pick',
+                                    'target': 'sample_cube',
+                                    'type': 'action'},
+                                   {'action': 'lift',
+                                    'goal_ref': 'sample_cube.up',
+                                    'goal_type': 'pose',
+                                    'id': 'up',
+                                    'pipeline': 'pilz_industrial_motion_planner',
+                                    'planner': 'LIN',
+                                    'target': 'sample_cube',
+                                    'type': 'motion'},
+                                   {'action': 'transfer',
+                                    'goal_ref': 'H1.above',
+                                    'goal_type': 'pose',
+                                    'id': 'carry',
+                                    'pipeline': 'pilz_industrial_motion_planner',
+                                    'planner': 'PTP',
+                                    'target': 'H1',
+                                    'type': 'motion'},
+                                   {'action': 'transfer',
+                                    'goal_ref': 'H1.above',
+                                    'goal_type': 'pose',
+                                    'id': 'around',
+                                    'pipeline': 'ompl',
+                                    'planner': 'RRTConnect',
+                                    'target': 'H1',
+                                    'type': 'motion'},
+                                   {'condition': 'stop_confirmed()',
+                                    'id': 'stop',
+                                    'max_ticks': 3,
+                                    'type': 'wait'},
+                                   {'action': 'refresh_scene', 'id': 'again', 'type': 'observe'},
+                                   {'condition': 'zone_clear(H1)',
+                                    'id': 'wait',
+                                    'max_ticks': 8,
+                                    'type': 'wait'},
+                                   {'condition': 'route_restored(H1)',
+                                    'id': 'route',
+                                    'max_ticks': 8,
+                                    'type': 'wait'},
+                                   {'action': 'request_handover',
+                                    'id': 'request',
+                                    'target': 'H1',
+                                    'type': 'action'},
+                                   {'action': 'wait_for_receiver',
+                                    'id': 'receiver',
+                                    'target': 'H1',
+                                    'type': 'action'},
+                                   {'action': 'handover',
+                                    'goal_ref': 'H1.handover',
+                                    'goal_type': 'pose',
+                                    'id': 'handover',
+                                    'pipeline': 'pilz_industrial_motion_planner',
+                                    'planner': 'PTP',
+                                    'target': 'H1',
+                                    'type': 'motion'},
+                                   {'action': 'release_to_human',
+                                    'id': 'give',
+                                    'target': 'sample_cube',
+                                    'type': 'action'},
+                                   {'action': 'confirm_handover',
+                                    'id': 'confirm',
+                                    'type': 'observe'},
+                                   {'id': 'new', 'reason': 'goal_replaced', 'type': 'replan'},
+                                   {'id': 'help',
+                                    'reason': 'state_unconfirmed_or_recovery_exhausted',
+                                    'type': 'operator'},
+                                   {'id': 'ok',
+                                    'result': 'handed_over(sample_cube,H1)',
+                                    'type': 'success'}],
+                         'status': 'ready',
+                         'version': 'v1'},
+              'family': 'handover',
+              'public': {'catalog': {'actions': ['approach',
+                                                 'descend',
+                                                 'grasp',
+                                                 'lift',
+                                                 'transfer',
+                                                 'verify',
+                                                 'refresh_scene',
+                                                 'request_handover',
+                                                 'wait_for_receiver',
+                                                 'handover',
+                                                 'release_to_human',
+                                                 'confirm_handover'],
+                                     'goals': {'H1.above': ['pose', 'H1', 'transfer'],
+                                               'H1.handover': ['pose', 'H1', 'handover'],
+                                               'sample_cube.above': ['pose',
+                                                                     'sample_cube',
+                                                                     'approach'],
+                                               'sample_cube.grasp': ['pose',
+                                                                     'sample_cube',
+                                                                     'descend'],
+                                               'sample_cube.up': ['pose', 'sample_cube', 'lift']},
+                                     'pairs': ['pilz_industrial_motion_planner/PTP',
+                                               'pilz_industrial_motion_planner/LIN',
+                                               'ompl/RRTConnect'],
+                                     'vocabulary': 'v1-families-1'},
+                         'instruction': 'Возьми синий кубик и передай человеку.',
+                         'mode': 'initial',
+                         'requirements': {'linear': [], 'preference': 'fast_feasible_detour'},
+                         'robot': {'active_tool': 'sample_patron',
+                                   'holding': None,
+                                   'motion_permitted': True,
+                                   'state': 'ready'},
+                         'scene': {'fresh': True,
+                                   'objects': [{'color': 'blue',
+                                                'graspable': True,
+                                                'id': 'sample_cube',
+                                                'type': 'cube',
+                                                'zone': 'H0'},
+                                               {'id': 'sample_worker',
+                                                'type': 'human',
+                                                'zone': 'H2'}],
+                                   'relations': [{'clearance': 'normal',
+                                                  'detour': True,
+                                                  'direct': True,
+                                                  'from': 'H0',
+                                                  'shared': True,
+                                                  'to': 'H1'}],
+                                   'revision': 1,
+                                   'zones': [{'id': 'H0', 'occupied': True},
+                                             {'id': 'H1', 'occupied': False},
+                                             {'id': 'H2', 'occupied': True}]},
+                         'tools': [{'available': True,
+                                    'capabilities': ['grasp', 'hold', 'release'],
+                                    'id': 'sample_patron',
+                                    'installed': True}]}},
+ 'tool_use': {'answer': {'edges': [{'from': 'mount', 'on': 'done', 'priority': 100, 'to': 'apply'},
+                                   {'exhausted_to': 'help',
+                                    'from': 'mount',
+                                    'max_visits': 1,
+                                    'on': 'failed',
+                                    'priority': 100,
+                                    'to': 'again'},
+                                   {'from': 'again',
+                                    'on': 'observed',
+                                    'priority': 1,
+                                    'to': 'new',
+                                    'when': ['goal_replaced(sample_marker)']},
+                                   {'from': 'apply',
+                                    'on': 'done',
+                                    'priority': 100,
+                                    'to': 'confirm'},
+                                   {'exhausted_to': 'help',
+                                    'from': 'apply',
+                                    'max_visits': 1,
+                                    'on': 'failed',
+                                    'priority': 100,
+                                    'to': 'again'},
+                                   {'from': 'confirm',
+                                    'on': 'observed',
+                                    'priority': 1,
+                                    'to': 'ok',
+                                    'when': ['mark_confirmed(sample_marker)']},
+                                   {'from': 'confirm',
+                                    'on': 'observed',
+                                    'priority': 100,
+                                    'to': 'help'},
+                                   {'from': '*',
+                                    'on': 'unavailable',
+                                    'priority': 100,
+                                    'to': 'help'},
+                                   {'from': 'again',
+                                    'on': 'observed',
+                                    'priority': 2,
+                                    'to': 'ok',
+                                    'when': ['mark_confirmed(sample_marker)']},
+                                   {'exhausted_to': 'help',
+                                    'from': 'again',
+                                    'max_visits': 1,
+                                    'on': 'observed',
+                                    'priority': 3,
+                                    'to': 'apply',
+                                    'when': ['motion_permitted()',
+                                             'installed_tool(sample_marker)']},
+                                   {'exhausted_to': 'help',
+                                    'from': 'again',
+                                    'max_visits': 1,
+                                    'on': 'observed',
+                                    'priority': 4,
+                                    'to': 'mount',
+                                    'when': ['motion_permitted()',
+                                             'tool_available(sample_marker)',
+                                             'tool_change_permitted(sample_marker)']},
+                                   {'from': 'again',
+                                    'on': 'observed',
+                                    'priority': 100,
+                                    'to': 'help'}],
+                         'entry': 'mount',
+                         'nodes': [{'action': 'change_tool',
+                                    'id': 'mount',
+                                    'target': 'sample_marker',
+                                    'type': 'action'},
+                                   {'action': 'mark_point',
+                                    'id': 'apply',
+                                    'target': 'sample_marker',
+                                    'type': 'action'},
+                                   {'action': 'confirm_tool_use',
+                                    'id': 'confirm',
+                                    'type': 'observe'},
+                                   {'action': 'refresh_scene', 'id': 'again', 'type': 'observe'},
+                                   {'id': 'new', 'reason': 'goal_replaced', 'type': 'replan'},
+                                   {'id': 'help',
+                                    'reason': 'state_unconfirmed_or_recovery_exhausted',
+                                    'type': 'operator'},
+                                   {'id': 'ok',
+                                    'result': 'mark_confirmed(sample_marker)',
+                                    'type': 'success'}],
+                         'status': 'ready',
+                         'version': 'v1'},
+              'family': 'tool_use',
+              'public': {'catalog': {'actions': ['change_tool',
+                                                 'mark_point',
+                                                 'confirm_tool_use',
+                                                 'refresh_scene'],
+                                     'goals': {},
+                                     'pairs': ['pilz_industrial_motion_planner/PTP',
+                                               'pilz_industrial_motion_planner/LIN',
+                                               'ompl/RRTConnect'],
+                                     'vocabulary': 'v1-families-1'},
+                         'instruction': 'Отметь точку на детали маркером.',
+                         'mode': 'initial',
+                         'requirements': {'linear': [], 'preference': 'fast_feasible_detour'},
+                         'robot': {'active_tool': 'sample_patron',
+                                   'holding': None,
+                                   'motion_permitted': True,
+                                   'state': 'ready'},
+                         'scene': {'fresh': True,
+                                   'objects': [{'color': 'green',
+                                                'graspable': True,
+                                                'id': 'sample_part',
+                                                'type': 'part',
+                                                'zone': 'T0'},
+                                               {'id': 'sample_worker',
+                                                'type': 'human',
+                                                'zone': 'C9'}],
+                                   'relations': [{'clearance': 'normal',
+                                                  'detour': True,
+                                                  'direct': True,
+                                                  'from': 'T0',
+                                                  'shared': True,
+                                                  'to': 'T1'}],
+                                   'revision': 1,
+                                   'zones': [{'id': 'T0', 'occupied': True},
+                                             {'id': 'T1', 'occupied': False},
+                                             {'id': 'C9', 'occupied': True}]},
+                         'tools': [{'available': True,
+                                    'capabilities': ['grasp', 'hold', 'release'],
+                                    'id': 'sample_patron',
+                                    'installed': True},
+                                   {'available': True,
+                                    'capabilities': ['mark'],
+                                    'change_method': 'manual_swap',
+                                    'change_permission': True,
+                                    'id': 'sample_marker',
+                                    'installed': False}]}},
+ 'transfer': {'answer': {'edges': [{'from': 'approach',
+                                    'on': 'done',
+                                    'priority': 100,
+                                    'to': 'down'},
+                                   {'from': 'down', 'on': 'done', 'priority': 100, 'to': 'pick'},
+                                   {'from': 'pick', 'on': 'done', 'priority': 100, 'to': 'up'},
+                                   {'exhausted_to': 'help',
+                                    'from': 'pick',
+                                    'max_visits': 1,
+                                    'on': 'failed',
+                                    'priority': 100,
+                                    'to': 'again'},
+                                   {'exhausted_to': 'help',
+                                    'from': 'up',
+                                    'max_visits': 3,
+                                    'on': 'done',
+                                    'priority': 100,
+                                    'to': 'again'},
+                                   {'from': 'carry', 'on': 'done', 'priority': 100, 'to': 'lower'},
+                                   {'from': 'around', 'on': 'done', 'priority': 100, 'to': 'lower'},
+                                   {'from': 'lower', 'on': 'done', 'priority': 100, 'to': 'open'},
+                                   {'from': 'open', 'on': 'done', 'priority': 100, 'to': 'verify'},
+                                   {'from': 'open',
+                                    'on': 'failed',
+                                    'priority': 100,
+                                    'to': 'verify'},
+                                   {'from': 'verify',
+                                    'on': 'observed',
+                                    'priority': 1,
+                                    'to': 'ok',
+                                    'when': ['placed(sample_cube,Z1)']},
+                                   {'from': 'verify',
+                                    'on': 'observed',
+                                    'priority': 100,
+                                    'to': 'help'},
+                                   {'from': '*',
+                                    'on': 'unavailable',
+                                    'priority': 100,
+                                    'to': 'help'},
+                                   {'exhausted_to': 'help',
+                                    'from': '*',
+                                    'max_visits': 3,
+                                    'on': 'interrupted',
+                                    'priority': 100,
+                                    'to': 'stop'},
+                                   {'from': 'stop', 'on': 'met', 'priority': 100, 'to': 'again'},
+                                   {'from': 'stop', 'on': 'timeout', 'priority': 100, 'to': 'help'},
+                                   {'exhausted_to': 'help',
+                                    'from': '*',
+                                    'max_visits': 2,
+                                    'on': 'plan_failed',
+                                    'priority': 100,
+                                    'to': 'again'},
+                                   {'from': 'again',
+                                    'on': 'observed',
+                                    'priority': 1,
+                                    'to': 'new',
+                                    'when': ['goal_replaced(Z1)']},
+                                   {'from': 'again',
+                                    'on': 'observed',
+                                    'priority': 2,
+                                    'to': 'ok',
+                                    'when': ['placed(sample_cube,Z1)']},
+                                   {'from': 'again',
+                                    'on': 'observed',
+                                    'priority': 3,
+                                    'to': 'wait',
+                                    'when': ['zone_occupied(Z1)']},
+                                   {'from': 'again',
+                                    'on': 'observed',
+                                    'priority': 4,
+                                    'to': 'route',
+                                    'when': ['route_waitable(Z1)']},
+                                   {'exhausted_to': 'help',
+                                    'from': 'again',
+                                    'max_visits': 1,
+                                    'on': 'observed',
+                                    'priority': 5,
+                                    'to': 'approach',
+                                    'when': ['motion_permitted()', 'pickable(sample_cube)']},
+                                   {'from': 'again',
+                                    'on': 'observed',
+                                    'priority': 6,
+                                    'to': 'up',
+                                    'when': ['motion_permitted()', 'needs_lift(sample_cube)']},
+                                   {'from': 'again',
+                                    'on': 'observed',
+                                    'priority': 7,
+                                    'to': 'carry',
+                                    'when': ['motion_permitted()',
+                                             'transfer_ready(sample_cube)',
+                                             'direct_allowed(Z1)']},
+                                   {'from': 'again',
+                                    'on': 'observed',
+                                    'priority': 8,
+                                    'to': 'around',
+                                    'when': ['motion_permitted()',
+                                             'transfer_ready(sample_cube)',
+                                             'detour_allowed(Z1)']},
+                                   {'from': 'again',
+                                    'on': 'observed',
+                                    'priority': 100,
+                                    'to': 'help'},
+                                   {'exhausted_to': 'help',
+                                    'from': 'wait',
+                                    'max_visits': 2,
+                                    'on': 'met',
+                                    'priority': 100,
+                                    'to': 'again'},
+                                   {'exhausted_to': 'help',
+                                    'from': 'route',
+                                    'max_visits': 2,
+                                    'on': 'met',
+                                    'priority': 100,
+                                    'to': 'again'},
+                                   {'from': '*', 'on': 'timeout', 'priority': 100, 'to': 'help'}],
+                         'entry': 'approach',
+                         'nodes': [{'action': 'approach',
+                                    'goal_ref': 'sample_cube.above',
+                                    'goal_type': 'pose',
+                                    'id': 'approach',
+                                    'pipeline': 'pilz_industrial_motion_planner',
+                                    'planner': 'PTP',
+                                    'target': 'sample_cube',
+                                    'type': 'motion'},
+                                   {'action': 'descend',
+                                    'goal_ref': 'sample_cube.grasp',
+                                    'goal_type': 'pose',
+                                    'id': 'down',
+                                    'pipeline': 'pilz_industrial_motion_planner',
+                                    'planner': 'LIN',
+                                    'target': 'sample_cube',
+                                    'type': 'motion'},
+                                   {'action': 'grasp',
+                                    'id': 'pick',
+                                    'target': 'sample_cube',
+                                    'type': 'action'},
+                                   {'action': 'lift',
+                                    'goal_ref': 'sample_cube.up',
+                                    'goal_type': 'pose',
+                                    'id': 'up',
+                                    'pipeline': 'pilz_industrial_motion_planner',
+                                    'planner': 'LIN',
+                                    'target': 'sample_cube',
+                                    'type': 'motion'},
+                                   {'action': 'transfer',
+                                    'goal_ref': 'Z1.above',
+                                    'goal_type': 'pose',
+                                    'id': 'carry',
+                                    'pipeline': 'pilz_industrial_motion_planner',
+                                    'planner': 'PTP',
+                                    'target': 'Z1',
+                                    'type': 'motion'},
+                                   {'action': 'transfer',
+                                    'goal_ref': 'Z1.above',
+                                    'goal_type': 'pose',
+                                    'id': 'around',
+                                    'pipeline': 'ompl',
+                                    'planner': 'RRTConnect',
+                                    'target': 'Z1',
+                                    'type': 'motion'},
+                                   {'action': 'lower',
+                                    'goal_ref': 'Z1.place',
+                                    'goal_type': 'pose',
+                                    'id': 'lower',
+                                    'pipeline': 'pilz_industrial_motion_planner',
+                                    'planner': 'LIN',
+                                    'target': 'Z1',
+                                    'type': 'motion'},
+                                   {'action': 'release',
+                                    'id': 'open',
+                                    'target': 'sample_cube',
+                                    'type': 'action'},
+                                   {'action': 'verify', 'id': 'verify', 'type': 'observe'},
+                                   {'condition': 'stop_confirmed()',
+                                    'id': 'stop',
+                                    'max_ticks': 3,
+                                    'type': 'wait'},
+                                   {'action': 'refresh_scene', 'id': 'again', 'type': 'observe'},
+                                   {'condition': 'zone_clear(Z1)',
+                                    'id': 'wait',
+                                    'max_ticks': 8,
+                                    'type': 'wait'},
+                                   {'condition': 'route_restored(Z1)',
+                                    'id': 'route',
+                                    'max_ticks': 8,
+                                    'type': 'wait'},
+                                   {'id': 'new', 'reason': 'goal_replaced', 'type': 'replan'},
+                                   {'id': 'help',
+                                    'reason': 'state_unconfirmed_or_recovery_exhausted',
+                                    'type': 'operator'},
+                                   {'id': 'ok',
+                                    'result': 'placed(sample_cube,Z1)',
+                                    'type': 'success'}],
+                         'status': 'ready',
+                         'version': 'v1'},
+              'family': 'transfer',
+              'public': {'catalog': {'actions': ['approach',
+                                                 'descend',
+                                                 'grasp',
+                                                 'lift',
+                                                 'transfer',
+                                                 'lower',
+                                                 'release',
+                                                 'verify',
+                                                 'refresh_scene'],
+                                     'goals': {'Z1.above': ['pose', 'Z1', 'transfer'],
+                                               'Z1.place': ['pose', 'Z1', 'lower'],
+                                               'sample_cube.above': ['pose',
+                                                                     'sample_cube',
+                                                                     'approach'],
+                                               'sample_cube.grasp': ['pose',
+                                                                     'sample_cube',
+                                                                     'descend'],
+                                               'sample_cube.up': ['pose', 'sample_cube', 'lift']},
+                                     'pairs': ['pilz_industrial_motion_planner/PTP',
+                                               'pilz_industrial_motion_planner/LIN',
+                                               'ompl/RRTConnect'],
+                                     'vocabulary': 'v1-families-1'},
+                         'instruction': 'Перенеси красный кубик в зону Z1.',
+                         'mode': 'initial',
+                         'requirements': {'linear': [], 'preference': 'fast_feasible_detour'},
+                         'robot': {'active_tool': 'sample_patron',
+                                   'holding': None,
+                                   'motion_permitted': True,
+                                   'state': 'ready'},
+                         'scene': {'fresh': True,
+                                   'objects': [{'color': 'red',
+                                                'graspable': True,
+                                                'id': 'sample_cube',
+                                                'type': 'cube',
+                                                'zone': 'Z0'},
+                                               {'id': 'sample_worker',
+                                                'type': 'human',
+                                                'zone': 'C9'}],
+                                   'relations': [{'clearance': 'normal',
+                                                  'detour': True,
+                                                  'direct': True,
+                                                  'from': 'Z0',
+                                                  'shared': True,
+                                                  'to': 'Z1'}],
+                                   'revision': 1,
+                                   'zones': [{'id': 'Z0', 'occupied': True},
+                                             {'id': 'Z1', 'occupied': False},
+                                             {'id': 'C9', 'occupied': True}]},
+                         'tools': [{'available': True,
+                                    'capabilities': ['grasp', 'hold', 'release'],
+                                    'id': 'sample_patron',
+                                    'installed': True}]}}}
+
+
+@lru_cache(maxsize=1)
+def load_verified_examples() -> dict[str, dict[str, Any]]:
+    """Parse, statically validate and return all four examples.
+
+    Any schema/catalog/outcome/goal/cycle/exhausted_to violation raises,
+    which makes a stale example or catalog change fail tests and prompt setup
+    instead of silently feeding an invalid example to the model.
+    """
+    from qwen_sg.v1_graph import validate_graph
+    from qwen_sg.v1_registry import V1_PAIR_IDS
+
+    verified: dict[str, dict[str, Any]] = {}
+    for family in EXAMPLE_FAMILIES:
+        data = copy.deepcopy(_RAW_EXAMPLES[family])
+        if data.get("family") != family:
+            raise ValueError(f"example family mismatch: {family!r}")
+        data["public"].setdefault("catalog", {})["pairs"] = list(V1_PAIR_IDS)
+        capabilities = data["public"]["catalog"].setdefault(
+            "planning_capabilities",
+            {
+                "version": "v1-planning-capabilities-1",
+                "projection_available": True,
+                "state_space_metric": True,
+                "cost_function_available": True,
+                "initial_trajectory_available": True,
+                "map_persistence_available": True,
+                "path_shortening_support": True,
+                "sampling_batch_budget": True,
+                "reverse_goal_available": True,
+                "iteration_budget_available": True,
+                "lazy_validation_allowed": True,
+            },
+        )
+        for key, value in {
+            "configured_pilz_pipeline": True,
+            "configured_ompl_pipeline": True,
+            "configured_chomp_pipeline": True,
+            "configured_stomp_pipeline": True,
+            "cartesian_limits": True,
+            "source": "simulation_condition",
+        }.items():
+            capabilities.setdefault(key, value)
+        relations = list(data["public"].get("scene", {}).get("relations") or [])
+        section_facts = data["public"].setdefault("requirements", {}).setdefault(
+            "planning_facts",
+            {
+                "version": "v1-section-facts-1",
+                "path_shape": "free",
+                "sufficient_time": False,
+                "single_query": True,
+                "repeated_queries": False,
+                "same_scene": False,
+                "expensive_validation_checks": False,
+                "detour_allowed": any(
+                    relation.get("detour") is True for relation in relations
+                ),
+                "detour_required": any(
+                    relation.get("direct") is False
+                    and relation.get("detour") is True
+                    for relation in relations
+                ),
+            },
+        )
+        section_facts.setdefault("zero_start_velocity", True)
+        section_facts.setdefault("source", "simulation_condition")
+        public = parse_v1_public(data["public"])
+        answer = validate_v1_data(data["answer"])
+        if not isinstance(answer, V1Ready):
+            raise TypeError(f"example {family!r} answer must be ready")
+        report = validate_graph(answer, public)
+        if not report.valid:
+            raise ValueError(
+                f"example {family!r} failed static validation: "
+                + ",".join(issue.code for issue in report.issues[:5])
+            )
+        verified[family] = {
+            "family": family,
+            "public": public,
+            "answer": answer,
+            "public_dict": public.public_dict(),
+            "answer_dict": answer.model_dump(mode="json"),
+        }
+    return verified
+
+
+def example_for_family(family: str) -> dict[str, Any]:
+    """Return the verified example for a public-input family."""
+    normalized = _SEMANTIC_FAMILY.get(family, family)
+    if normalized not in EXAMPLE_FAMILIES:
+        normalized = "transfer"
+    return copy.deepcopy(load_verified_examples()[normalized])
+
+
+def example_payload_for_family(family: str) -> dict[str, Any]:
+    """Prompt-safe public+answer data for the selected family example."""
+    item = example_for_family(family)
+    return {
+        "family": item["family"],
+        "public": item["public_dict"],
+        "answer": item["answer_dict"],
+    }
+
+
+_SEMANTIC_FAMILY = {
+    "pick_place": "transfer",
+    "simple_placement": "transfer",
+    "transfer": "transfer",
+    "handover": "handover",
+    "tool_use": "tool_use",
+    "composite": "composite",
+}
+
+
+def example_family_for_public(public: V1PublicCase) -> str:
+    from qwen_sg.v1_planner import analyze_v1_public
+
+    family = analyze_v1_public(public)["family"]
+    return _SEMANTIC_FAMILY.get(str(family), "transfer")
+
+
+def examples_hash_payload() -> dict[str, Any]:
+    return {
+        family: {
+            "public": item["public_dict"],
+            "answer": item["answer_dict"],
+        }
+        for family, item in sorted(load_verified_examples().items())
+    }
+
+
+DEMONSTRATION_KINDS: tuple[str, ...] = (
+    "nominal",
+    "recovery",
+    "tool_change",
+    "handover",
+    "replanning",
+    "already_achieved",
+    "blocked",
+    "clarification",
+)
+DEMONSTRATION_GROUP_PREFIX = "v1-demo-isolated-"
+
+
+class V1Demonstration(StrictModel):
+    id: str
+    kind: str
+    family: str
+    group_id: str
+    public: V1PublicCase
+    answer: V1Answer
+    summary: str
+
+
+def _isolated_demo_public(public: V1PublicCase, kind: str) -> V1PublicCase:
+    """Create standalone demo data with isolated IDs and a distinct scene."""
+    import json
+    import re
+
+    raw = copy.deepcopy(public.public_dict())
+    prefix = f"demo{kind.replace('_', '')}"
+    object_ids = [obj["id"] for obj in raw.get("scene", {}).get("objects", [])]
+    zone_ids = [zone["id"] for zone in raw.get("scene", {}).get("zones", [])]
+    tool_ids = [tool["id"] for tool in raw.get("tools", [])]
+    mapping: dict[str, str] = {}
+    for index, old in enumerate(object_ids):
+        mapping[old] = f"{prefix}Obj{index}"
+    for index, old in enumerate(zone_ids):
+        mapping[old] = f"{prefix}Zone{index}"
+    for index, old in enumerate(tool_ids):
+        mapping[old] = f"{prefix}Tool{index}"
+
+    def rewrite(value: Any) -> Any:
+        if isinstance(value, dict):
+            out: dict[str, Any] = {}
+            for key, item in value.items():
+                new_key = key
+                for old, new in sorted(mapping.items(), key=lambda x: -len(x[0])):
+                    if new_key == old:
+                        new_key = new
+                    elif isinstance(new_key, str) and new_key.startswith(old + "."):
+                        new_key = new + new_key[len(old):]
+                out[new_key] = rewrite(item)
+            return out
+        if isinstance(value, list):
+            return [rewrite(item) for item in value]
+        if isinstance(value, str):
+            text = value
+            for old, new in sorted(mapping.items(), key=lambda x: -len(x[0])):
+                if text == old:
+                    text = new
+                else:
+                    text = re.sub(
+                        rf"(?<![A-Za-zА-Яа-я0-9_]){re.escape(old)}(?![A-Za-zА-Яа-я0-9_])",
+                        new,
+                        text,
+                    )
+            return text
+        return value
+
+    raw = rewrite(raw)
+    raw["instruction"] = f"Демонстрация {kind}: {raw.get('instruction', '')}"
+    scene_objects = raw.setdefault("scene", {}).setdefault("objects", [])
+    for obj in scene_objects:
+        if obj.get("type") not in {"human", "servo_profile", "trajectory"}:
+            props = dict(obj.get("properties") or {})
+            props["demo_kind"] = kind
+            obj["properties"] = props
+            break
+    # A real public scene element separates demo content from the pilot and
+    # from generated accumulation blocks even after service labels are removed.
+    zone_ids = [
+        str(zone.get("id"))
+        for zone in raw.get("scene", {}).get("zones", [])
+        if isinstance(zone, dict) and zone.get("id")
+    ]
+    extra_zone = "C" if "C" in zone_ids else (zone_ids[-1] if zone_ids else "C")
+    scene_objects.append(
+        {
+            "id": f"{prefix}SceneMarker",
+            "type": "bracket",
+            "color": "cyan",
+            "zone": extra_zone,
+            "graspable": True,
+        }
+    )
+    return parse_v1_public(raw)
+
+
+@lru_cache(maxsize=1)
+def load_v1_demonstrations() -> dict[str, V1Demonstration]:
+    """Eight independently verified, group-isolated teaching demonstrations.
+
+    They are not control scenes or export cases: group ids use a reserved
+    prefix and the public payloads contain no hidden fields or expected data.
+    """
+    from qwen_sg.v1_graph import validate_graph
+    from qwen_sg.v1_runtime import SymbolicExecutor
+    from qwen_sg.v1_planner import plan_answer_v1
+    from qwen_sg.v1_scenarios import build_v1_pilot_scenarios
+
+    scenarios = {item.id: item for item in build_v1_pilot_scenarios()}
+    selection = {
+        "nominal": ("v1-transfer-b0-parent", "Штатное исполнение переноса."),
+        "recovery": ("v1-transfer-b0-continuation", "Восстановление после прерывания и продолжение."),
+        "tool_change": ("v1-tool-b0-parent", "Смена инструмента и подтверждение отметки."),
+        "handover": ("v1-handover-b0-parent", "Передача с подтверждением готовности получателя."),
+        "replanning": ("v1-composite-b0-continuation", "Перепланирование остатка составной задачи."),
+        "already_achieved": (
+            next(
+                item.id
+                for item in scenarios.values()
+                if "contrast_already_placed" in item.patterns
+            ),
+            "Цель уже достигнута; повторное действие запрещено.",
+        ),
+        "blocked": (
+            next(
+                item.id
+                for item in scenarios.values()
+                if item.status == "blocked"
+            ),
+            "Нет необходимой возможности; обоснованный отказ.",
+        ),
+        "clarification": (
+            next(
+                item.id
+                for item in scenarios.values()
+                if item.status == "clarification_required"
+            ),
+            "Неоднозначная цель; один различающий вопрос.",
+        ),
+    }
+    out: dict[str, V1Demonstration] = {}
+    for kind in DEMONSTRATION_KINDS:
+        scenario_id, summary = selection[kind]
+        scenario = scenarios[scenario_id]
+        public = _isolated_demo_public(scenario.public, kind)
+        demo_scenario = scenario.model_copy(update={"public": public})
+        answer = plan_answer_v1(public)
+        if scenario.status == "ready":
+            if not isinstance(answer, V1Ready):
+                raise ValueError(f"demo {kind!r} expected ready graph")
+            report = validate_graph(answer, public)
+            if not report.valid:
+                raise ValueError(
+                    f"demo {kind!r} graph invalid: "
+                    + ",".join(issue.code for issue in report.issues[:5])
+                )
+            trace = SymbolicExecutor(answer, public, case_id=f"demo-{kind}").run()
+            if trace.terminal != "success" or trace.state_violations:
+                raise ValueError(
+                    f"demo {kind!r} failed nominal execution: "
+                    f"{trace.terminal}:{trace.state_violations[:3]}"
+                )
+        elif scenario.status == "blocked":
+            if not isinstance(answer, V1Blocked):
+                raise ValueError(f"demo {kind!r} expected blocked answer")
+        else:
+            if not isinstance(answer, V1ClarificationRequired):
+                raise ValueError(f"demo {kind!r} expected clarification answer")
+        public_data = public.public_dict()
+        if any(key in public_data for key in ("group_id", "expected_terminal", "closed_events")):
+            raise ValueError(f"demo {kind!r} leaks hidden fields")
+        out[kind] = V1Demonstration(
+            id=f"v1-demo-{kind.replace('_', '-')}",
+            kind=kind,
+            family=scenario.family,
+            group_id=f"{DEMONSTRATION_GROUP_PREFIX}{kind.replace('_', '-')}",
+            public=public,
+            answer=answer,
+            summary=summary,
+        )
+    return out
+
+
+def is_isolated_demonstration_group(group_id: str | None) -> bool:
+    return bool(group_id and str(group_id).startswith(DEMONSTRATION_GROUP_PREFIX))
+
+
+def assert_demonstrations_isolated() -> None:
+    demos = load_v1_demonstrations()
+    from qwen_sg.v1_planner_guide import load_control_scenes
+    from qwen_sg.v1_scenarios import build_v1_pilot_scenarios
+
+    control_groups = {scene.group_id for scene in load_control_scenes().scenes}
+    corpus_groups = {scenario.group_id for scenario in build_v1_pilot_scenarios()}
+    demo_groups = {demo.group_id for demo in demos.values()}
+    if len(demo_groups) != len(demos):
+        raise ValueError("demonstration groups are not isolated")
+    if demo_groups & (control_groups | corpus_groups):
+        raise ValueError("demonstration group leaks into control/corpus groups")
+    if any(not is_isolated_demonstration_group(group) for group in demo_groups):
+        raise ValueError("demonstration group lacks isolated prefix")
+
+
+__all__ = [
+    "DEMONSTRATION_GROUP_PREFIX",
+    "DEMONSTRATION_KINDS",
+    "EXAMPLE_FAMILIES",
+    "V1Demonstration",
+    "assert_demonstrations_isolated",
+    "is_isolated_demonstration_group",
+    "load_v1_demonstrations",
+    "example_family_for_public",
+    "example_for_family",
+    "example_payload_for_family",
+    "examples_hash_payload",
+    "load_verified_examples",
+]

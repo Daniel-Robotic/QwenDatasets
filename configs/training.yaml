@@ -1,0 +1,25 @@
+# Offline-safe profile for `qwen-sg check-training`.
+# It intentionally points to a local tokenizer/model path that is not shipped
+# here and uses REPLACE_* revisions. Without a real local Transformers/Unsloth
+# stack the command must report `unverified` and list what is missing; it never
+# downloads weights or tokenizers.
+version: training-profile-1
+backend: local
+tokenizer_path: models/qwen-local-tokenizer
+tokenizer_revision: REPLACE_WITH_LOCAL_TOKENIZER_SHA256_REVISION
+chat_template_sha256: REPLACE_WITH_LOCAL_CHAT_TEMPLATE_SHA256
+max_transformers_version: "4.55.0"
+max_unsloth_version: "2025.10.0"
+max_seq_length: 8192
+model: Qwen/Qwen3-0.6B
+base_model: Qwen/Qwen3-0.6B
+seed: 42
+training:
+  modes: [direct, reasoning]
+  max_seq_length: 8192
+  use_generation_prompt: false
+  lora_rank: 16
+  lora_alpha: 32
+  learning_rate: 0.0002
+  batch_size: 1
+  gradient_accumulation_steps: 8

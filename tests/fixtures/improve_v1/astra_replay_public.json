@@ -1,0 +1,6699 @@
+{
+  "items": [
+    {
+      "answer": {
+        "edges": [
+          {
+            "from": "refresh",
+            "on": "observed",
+            "priority": 1,
+            "to": "new_goal",
+            "when": [
+              "goal_replaced(S1X)"
+            ]
+          },
+          {
+            "from": "refresh",
+            "on": "observed",
+            "priority": 2,
+            "to": "verify",
+            "when": [
+              "placed(part_1,S1X)"
+            ]
+          },
+          {
+            "from": "refresh",
+            "on": "observed",
+            "priority": 3,
+            "to": "wait_zone",
+            "when": [
+              "holding(part_1)",
+              "zone_occupied(S1X)"
+            ]
+          },
+          {
+            "from": "refresh",
+            "on": "observed",
+            "priority": 4,
+            "to": "check_release",
+            "when": [
+              "holding(part_1)",
+              "zone_clear(S1X)",
+              "at_placement(part_1)",
+              "motion_permitted()",
+              "installed_tool(patron)"
+            ]
+          },
+          {
+            "from": "refresh",
+            "on": "observed",
+            "priority": 5,
+            "to": "check_lower",
+            "when": [
+              "holding(part_1)",
+              "transfer_ready(part_1)",
+              "at_transfer(S1X)",
+              "zone_clear(S1X)",
+              "motion_permitted()",
+              "installed_tool(patron)"
+            ]
+          },
+          {
+            "exhausted_to": "help",
+            "from": "refresh",
+            "max_visits": 3,
+            "on": "observed",
+            "priority": 6,
+            "to": "around",
+            "when": [
+              "holding(part_1)",
+              "transfer_ready(part_1)",
+              "zone_clear(S1X)",
+              "motion_permitted()",
+              "installed_tool(patron)",
+              "detour_allowed(S1X)"
+            ]
+          },
+          {
+            "from": "refresh",
+            "on": "observed",
+            "priority": 7,
+            "to": "wait_route",
+            "when": [
+              "holding(part_1)",
+              "zone_clear(S1X)",
+              "route_waitable(S1X)"
+            ]
+          },
+          {
+            "from": "refresh",
+            "on": "observed",
+            "priority": 100,
+            "to": "help"
+          },
+          {
+            "from": "around",
+            "on": "done",
+            "priority": 100,
+            "to": "check_lower"
+          },
+          {
+            "exhausted_to": "help",
+            "from": "around",
+            "max_visits": 2,
+            "on": "plan_failed",
+            "priority": 100,
+            "to": "refresh"
+          },
+          {
+            "from": "check_lower",
+            "on": "observed",
+            "priority": 1,
+            "to": "new_goal",
+            "when": [
+              "goal_replaced(S1X)"
+            ]
+          },
+          {
+            "from": "check_lower",
+            "on": "observed",
+            "priority": 2,
+            "to": "wait_zone",
+            "when": [
+              "holding(part_1)",
+              "zone_occupied(S1X)"
+            ]
+          },
+          {
+            "exhausted_to": "help",
+            "from": "check_lower",
+            "max_visits": 2,
+            "on": "observed",
+            "priority": 3,
+            "to": "lower",
+            "when": [
+              "motion_permitted()",
+              "holding(part_1)",
+              "transfer_ready(part_1)",
+              "at_transfer(S1X)",
+              "zone_clear(S1X)",
+              "installed_tool(patron)",
+              "tool_capability(hold)"
+            ]
+          },
+          {
+            "from": "check_lower",
+            "on": "observed",
+            "priority": 4,
+            "to": "wait_route",
+            "when": [
+              "holding(part_1)",
+              "zone_clear(S1X)",
+              "route_waitable(S1X)"
+            ]
+          },
+          {
+            "from": "check_lower",
+            "on": "observed",
+            "priority": 100,
+            "to": "help"
+          },
+          {
+            "from": "lower",
+            "on": "done",
+            "priority": 100,
+            "to": "check_release"
+          },
+          {
+            "from": "lower",
+            "on": "plan_failed",
+            "priority": 100,
+            "to": "lower_failed"
+          },
+          {
+            "from": "lower_failed",
+            "on": "observed",
+            "priority": 1,
+            "to": "new_goal",
+            "when": [
+              "goal_replaced(S1X)"
+            ]
+          },
+          {
+            "from": "lower_failed",
+            "on": "observed",
+            "priority": 2,
+            "to": "verify",
+            "when": [
+              "placed(part_1,S1X)"
+            ]
+          },
+          {
+            "from": "lower_failed",
+            "on": "observed",
+            "priority": 100,
+            "to": "help"
+          },
+          {
+            "from": "check_release",
+            "on": "observed",
+            "priority": 1,
+            "to": "new_goal",
+            "when": [
+              "goal_replaced(S1X)"
+            ]
+          },
+          {
+            "from": "check_release",
+            "on": "observed",
+            "priority": 2,
+            "to": "verify",
+            "when": [
+              "placed(part_1,S1X)"
+            ]
+          },
+          {
+            "from": "check_release",
+            "on": "observed",
+            "priority": 3,
+            "to": "wait_zone",
+            "when": [
+              "holding(part_1)",
+              "zone_occupied(S1X)"
+            ]
+          },
+          {
+            "exhausted_to": "help",
+            "from": "check_release",
+            "max_visits": 2,
+            "on": "observed",
+            "priority": 4,
+            "to": "open",
+            "when": [
+              "motion_permitted()",
+              "holding(part_1)",
+              "at_placement(part_1)",
+              "zone_clear(S1X)",
+              "installed_tool(patron)",
+              "tool_capability(release)"
+            ]
+          },
+          {
+            "from": "check_release",
+            "on": "observed",
+            "priority": 100,
+            "to": "help"
+          },
+          {
+            "from": "open",
+            "on": "done",
+            "priority": 100,
+            "to": "verify"
+          },
+          {
+            "from": "open",
+            "on": "failed",
+            "priority": 100,
+            "to": "verify"
+          },
+          {
+            "from": "verify",
+            "on": "observed",
+            "priority": 1,
+            "to": "new_goal",
+            "when": [
+              "goal_replaced(S1X)"
+            ]
+          },
+          {
+            "from": "verify",
+            "on": "observed",
+            "priority": 2,
+            "to": "ok",
+            "when": [
+              "placed(part_1,S1X)",
+              "mark_confirmed(marker)"
+            ]
+          },
+          {
+            "exhausted_to": "help",
+            "from": "verify",
+            "max_visits": 1,
+            "on": "observed",
+            "priority": 3,
+            "to": "check_release",
+            "when": [
+              "holding(part_1)",
+              "at_placement(part_1)",
+              "zone_clear(S1X)",
+              "motion_permitted()"
+            ]
+          },
+          {
+            "from": "verify",
+            "on": "observed",
+            "priority": 4,
+            "to": "wait_zone",
+            "when": [
+              "holding(part_1)",
+              "at_placement(part_1)",
+              "zone_occupied(S1X)"
+            ]
+          },
+          {
+            "from": "verify",
+            "on": "observed",
+            "priority": 100,
+            "to": "help"
+          },
+          {
+            "from": "*",
+            "on": "interrupted",
+            "priority": 100,
+            "to": "stop"
+          },
+          {
+            "exhausted_to": "help",
+            "from": "stop",
+            "max_visits": 3,
+            "on": "met",
+            "priority": 100,
+            "to": "refresh"
+          },
+          {
+            "from": "stop",
+            "on": "timeout",
+            "priority": 100,
+            "to": "help"
+          },
+          {
+            "exhausted_to": "help",
+            "from": "wait_zone",
+            "max_visits": 2,
+            "on": "met",
+            "priority": 100,
+            "to": "refresh"
+          },
+          {
+            "from": "wait_zone",
+            "on": "timeout",
+            "priority": 100,
+            "to": "help"
+          },
+          {
+            "exhausted_to": "help",
+            "from": "wait_route",
+            "max_visits": 2,
+            "on": "met",
+            "priority": 100,
+            "to": "refresh"
+          },
+          {
+            "from": "wait_route",
+            "on": "timeout",
+            "priority": 100,
+            "to": "help"
+          },
+          {
+            "from": "*",
+            "on": "unavailable",
+            "priority": 100,
+            "to": "help"
+          }
+        ],
+        "entry": "refresh",
+        "nodes": [
+          {
+            "action": "refresh_scene",
+            "id": "refresh",
+            "type": "observe"
+          },
+          {
+            "action": "transfer",
+            "goal_ref": "S1X.above",
+            "goal_type": "pose",
+            "id": "around",
+            "pipeline": "ompl",
+            "planner": "RRTConnect",
+            "target": "S1X",
+            "type": "motion"
+          },
+          {
+            "action": "refresh_scene",
+            "id": "check_lower",
+            "type": "observe"
+          },
+          {
+            "action": "lower",
+            "goal_ref": "S1X.place",
+            "goal_type": "pose",
+            "id": "lower",
+            "pipeline": "pilz_industrial_motion_planner",
+            "planner": "LIN",
+            "target": "S1X",
+            "type": "motion"
+          },
+          {
+            "action": "refresh_scene",
+            "id": "check_release",
+            "type": "observe"
+          },
+          {
+            "action": "release",
+            "id": "open",
+            "target": "part_1",
+            "type": "action"
+          },
+          {
+            "action": "verify",
+            "id": "verify",
+            "type": "observe"
+          },
+          {
+            "condition": "stop_confirmed()",
+            "id": "stop",
+            "max_ticks": 3,
+            "type": "wait"
+          },
+          {
+            "condition": "zone_clear(S1X)",
+            "id": "wait_zone",
+            "max_ticks": 8,
+            "type": "wait"
+          },
+          {
+            "condition": "route_restored(S1X)",
+            "id": "wait_route",
+            "max_ticks": 8,
+            "type": "wait"
+          },
+          {
+            "action": "refresh_scene",
+            "id": "lower_failed",
+            "type": "observe"
+          },
+          {
+            "id": "help",
+            "reason": "Не подтверждены условия безопасного продолжения или исчерпаны допустимые попытки.",
+            "type": "operator"
+          },
+          {
+            "id": "new_goal",
+            "reason": "Подтверждена новая замена цели S1X за пределами текущего каталога.",
+            "type": "replan"
+          },
+          {
+            "id": "ok",
+            "result": "placed(part_1,S1X)",
+            "type": "success"
+          }
+        ],
+        "status": "ready",
+        "version": "v1"
+      },
+      "family": "composite",
+      "fixture_id": "astra-replay-01",
+      "public": {
+        "catalog": {
+          "actions": [
+            "approach",
+            "descend",
+            "grasp",
+            "lift",
+            "transfer",
+            "lower",
+            "release",
+            "verify",
+            "refresh_scene",
+            "change_tool",
+            "mark_point",
+            "confirm_tool_use"
+          ],
+          "goals": {
+            "S1X.above": [
+              "pose",
+              "S1X",
+              "transfer"
+            ],
+            "S1X.place": [
+              "pose",
+              "S1X",
+              "lower"
+            ],
+            "part_1.above": [
+              "pose",
+              "part_1",
+              "approach"
+            ],
+            "part_1.grasp": [
+              "pose",
+              "part_1",
+              "descend"
+            ],
+            "part_1.up": [
+              "pose",
+              "part_1",
+              "lift"
+            ]
+          },
+          "mark_points": [
+            {
+              "detail": "part_1",
+              "frame": "part_1",
+              "id": "part_1.point",
+              "point": "point_1"
+            }
+          ],
+          "pairs": [
+            "pilz_industrial_motion_planner/PTP",
+            "pilz_industrial_motion_planner/LIN",
+            "pilz_industrial_motion_planner/CIRC",
+            "pilz_industrial_motion_planner/SEQUENCE",
+            "ompl/AnytimePathShortening",
+            "ompl/SBL",
+            "ompl/EST",
+            "ompl/LBKPIECE",
+            "ompl/BKPIECE",
+            "ompl/KPIECE",
+            "ompl/RRT",
+            "ompl/RRTConnect",
+            "ompl/RRTstar",
+            "ompl/TRRT",
+            "ompl/PRM",
+            "ompl/PRMstar",
+            "ompl/FMT",
+            "ompl/BFMT",
+            "ompl/PDST",
+            "ompl/STRIDE",
+            "ompl/BiTRRT",
+            "ompl/LBTRRT",
+            "ompl/BiEST",
+            "ompl/ProjEST",
+            "ompl/LazyPRM",
+            "ompl/LazyPRMstar",
+            "ompl/SPARS",
+            "ompl/SPARStwo",
+            "ompl/LazyRRT",
+            "chomp/CHOMP",
+            "stomp/STOMP"
+          ],
+          "planning_capabilities": {
+            "cartesian_limits": true,
+            "configured_chomp_pipeline": true,
+            "configured_ompl_pipeline": true,
+            "configured_pilz_pipeline": true,
+            "configured_stomp_pipeline": true,
+            "cost_function_available": true,
+            "initial_trajectory_available": true,
+            "iteration_budget_available": true,
+            "lazy_validation_allowed": true,
+            "map_persistence_available": true,
+            "path_shortening_support": true,
+            "projection_available": true,
+            "reverse_goal_available": true,
+            "sampling_batch_budget": true,
+            "source": "simulation_condition",
+            "state_space_metric": true,
+            "version": "v1-planning-capabilities-1"
+          },
+          "vocabulary": "v1-families-1"
+        },
+        "instruction": "Отметь красный деталь маркером и положи в зону S1.",
+        "mode": "replan",
+        "progress": {
+          "attempts": [
+            {
+              "action": "change_tool",
+              "goal_ref": null,
+              "outcome": "done",
+              "reason": null,
+              "revision": 1,
+              "target": "marker",
+              "tool": "patron"
+            },
+            {
+              "action": "mark_point",
+              "goal_ref": null,
+              "outcome": "done",
+              "reason": null,
+              "revision": 1,
+              "target": "marker",
+              "tool": "marker"
+            },
+            {
+              "action": "change_tool",
+              "goal_ref": null,
+              "outcome": "done",
+              "reason": null,
+              "revision": 1,
+              "target": "patron",
+              "tool": "marker"
+            },
+            {
+              "action": "approach",
+              "goal_ref": "part_1.above",
+              "outcome": "done",
+              "pipeline": "pilz_industrial_motion_planner",
+              "planner": "PTP",
+              "reason": null,
+              "revision": 1,
+              "target": "part_1",
+              "tool": "patron"
+            },
+            {
+              "action": "descend",
+              "goal_ref": "part_1.grasp",
+              "outcome": "done",
+              "pipeline": "pilz_industrial_motion_planner",
+              "planner": "LIN",
+              "reason": null,
+              "revision": 1,
+              "target": "part_1",
+              "tool": "patron"
+            },
+            {
+              "action": "grasp",
+              "goal_ref": null,
+              "outcome": "done",
+              "reason": null,
+              "revision": 1,
+              "target": "part_1",
+              "tool": "patron"
+            },
+            {
+              "action": "lift",
+              "goal_ref": "part_1.up",
+              "outcome": "done",
+              "pipeline": "pilz_industrial_motion_planner",
+              "planner": "LIN",
+              "reason": null,
+              "revision": 1,
+              "target": "part_1",
+              "tool": "patron"
+            },
+            {
+              "action": "transfer",
+              "goal_ref": "S1.above",
+              "outcome": "interrupted",
+              "pipeline": "pilz_industrial_motion_planner",
+              "planner": "PTP",
+              "reason": "goal_replaced",
+              "revision": 1,
+              "target": "S1",
+              "tool": "patron"
+            }
+          ],
+          "changes": [
+            {
+              "from": "S1",
+              "source": "operator",
+              "to": "S1X",
+              "type": "confirmed_replacement"
+            }
+          ],
+          "completed": [
+            "holding(part_1)",
+            "transfer_ready(part_1)",
+            "mark_confirmed(marker)"
+          ],
+          "exhausted": [],
+          "holding": "part_1",
+          "interrupted_node": "carry",
+          "original_goal": "placed(part_1,S1)",
+          "reason": "goal_replaced",
+          "remaining": [
+            "placed(part_1,S1X)"
+          ],
+          "remaining_replans": 1,
+          "stop_confirmed": true
+        },
+        "requirements": {
+          "linear": [
+            "descend",
+            "lift",
+            "lower"
+          ],
+          "planning_facts": {
+            "detour_allowed": true,
+            "detour_required": true,
+            "expensive_validation_checks": false,
+            "path_shape": "free",
+            "repeated_queries": false,
+            "same_scene": false,
+            "single_query": true,
+            "source": "simulation_condition",
+            "sufficient_time": false,
+            "version": "v1-section-facts-1",
+            "zero_start_velocity": true
+          },
+          "preference": "fast_feasible_detour"
+        },
+        "robot": {
+          "active_tool": "patron",
+          "holding": "part_1",
+          "motion_permitted": true,
+          "state": "stopped"
+        },
+        "scene": {
+          "fresh": true,
+          "objects": [
+            {
+              "color": "red",
+              "graspable": true,
+              "id": "part_1",
+              "type": "part",
+              "zone": "held"
+            },
+            {
+              "id": "worker",
+              "type": "human",
+              "zone": "C"
+            }
+          ],
+          "relations": [
+            {
+              "clearance": "normal",
+              "detour": true,
+              "direct": false,
+              "from": "current",
+              "shared": true,
+              "to": "S1X"
+            }
+          ],
+          "revision": 2,
+          "zones": [
+            {
+              "id": "A",
+              "occupied": false
+            },
+            {
+              "id": "S1X",
+              "occupied": false
+            },
+            {
+              "id": "C",
+              "occupied": true
+            }
+          ]
+        },
+        "tools": [
+          {
+            "available": true,
+            "capabilities": [
+              "grasp",
+              "hold",
+              "release"
+            ],
+            "change_method": "manual_swap",
+            "change_permission": true,
+            "id": "patron",
+            "installed": true
+          },
+          {
+            "available": true,
+            "capabilities": [
+              "mark"
+            ],
+            "change_method": "manual_swap",
+            "change_permission": true,
+            "id": "marker",
+            "installed": false
+          }
+        ]
+      },
+      "saved_class": "trace_failed",
+      "scenario_id": "v1-composite-b0-continuation"
+    },
+    {
+      "answer": {
+        "edges": [
+          {
+            "from": "check_marker",
+            "on": "yes",
+            "priority": 100,
+            "to": "marker_available"
+          },
+          {
+            "from": "check_marker",
+            "on": "no",
+            "priority": 100,
+            "to": "tool_help"
+          },
+          {
+            "from": "check_marker",
+            "on": "unknown",
+            "priority": 100,
+            "to": "tool_help"
+          },
+          {
+            "from": "marker_available",
+            "on": "yes",
+            "priority": 100,
+            "to": "mount_marker"
+          },
+          {
+            "from": "marker_available",
+            "on": "no",
+            "priority": 100,
+            "to": "tool_help"
+          },
+          {
+            "from": "marker_available",
+            "on": "unknown",
+            "priority": 100,
+            "to": "tool_help"
+          },
+          {
+            "from": "mount_marker",
+            "on": "done",
+            "priority": 100,
+            "to": "inspect_marker"
+          },
+          {
+            "exhausted_to": "tool_help",
+            "from": "mount_marker",
+            "max_visits": 2,
+            "on": "failed",
+            "priority": 100,
+            "to": "inspect_marker"
+          },
+          {
+            "from": "inspect_marker",
+            "on": "observed",
+            "priority": 1,
+            "to": "mark",
+            "when": [
+              "installed_tool(marker)",
+              "tool_available(marker)",
+              "tool_capability(mark)",
+              "motion_permitted()"
+            ]
+          },
+          {
+            "exhausted_to": "tool_help",
+            "from": "inspect_marker",
+            "max_visits": 1,
+            "on": "observed",
+            "priority": 2,
+            "to": "check_marker",
+            "when": [
+              "installed_tool(patron)",
+              "tool_available(marker)",
+              "tool_change_permitted(marker)"
+            ]
+          },
+          {
+            "from": "inspect_marker",
+            "on": "observed",
+            "priority": 100,
+            "to": "tool_help"
+          },
+          {
+            "from": "inspect_marker",
+            "on": "unavailable",
+            "priority": 100,
+            "to": "tool_help"
+          },
+          {
+            "from": "mark",
+            "on": "done",
+            "priority": 100,
+            "to": "confirm_mark"
+          },
+          {
+            "from": "mark",
+            "on": "failed",
+            "priority": 100,
+            "to": "confirm_mark"
+          },
+          {
+            "from": "confirm_mark",
+            "on": "observed",
+            "priority": 1,
+            "to": "check_patron",
+            "when": [
+              "mark_confirmed(marker)"
+            ]
+          },
+          {
+            "from": "confirm_mark",
+            "on": "observed",
+            "priority": 100,
+            "to": "mark_help"
+          },
+          {
+            "from": "confirm_mark",
+            "on": "unavailable",
+            "priority": 100,
+            "to": "mark_help"
+          },
+          {
+            "from": "check_patron",
+            "on": "yes",
+            "priority": 100,
+            "to": "patron_available"
+          },
+          {
+            "from": "check_patron",
+            "on": "no",
+            "priority": 100,
+            "to": "tool_help"
+          },
+          {
+            "from": "check_patron",
+            "on": "unknown",
+            "priority": 100,
+            "to": "tool_help"
+          },
+          {
+            "from": "patron_available",
+            "on": "yes",
+            "priority": 100,
+            "to": "mount_patron"
+          },
+          {
+            "from": "patron_available",
+            "on": "no",
+            "priority": 100,
+            "to": "tool_help"
+          },
+          {
+            "from": "patron_available",
+            "on": "unknown",
+            "priority": 100,
+            "to": "tool_help"
+          },
+          {
+            "from": "mount_patron",
+            "on": "done",
+            "priority": 100,
+            "to": "inspect_patron"
+          },
+          {
+            "exhausted_to": "tool_help",
+            "from": "mount_patron",
+            "max_visits": 2,
+            "on": "failed",
+            "priority": 100,
+            "to": "inspect_patron"
+          },
+          {
+            "from": "inspect_patron",
+            "on": "observed",
+            "priority": 1,
+            "to": "new_goal",
+            "when": [
+              "goal_replaced(S1)"
+            ]
+          },
+          {
+            "from": "inspect_patron",
+            "on": "observed",
+            "priority": 2,
+            "to": "recover",
+            "when": [
+              "installed_tool(patron)",
+              "tool_available(patron)",
+              "tool_capability(grasp)",
+              "mark_confirmed(marker)"
+            ]
+          },
+          {
+            "exhausted_to": "tool_help",
+            "from": "inspect_patron",
+            "max_visits": 1,
+            "on": "observed",
+            "priority": 3,
+            "to": "check_patron",
+            "when": [
+              "installed_tool(marker)",
+              "mark_confirmed(marker)",
+              "tool_available(patron)",
+              "tool_change_permitted(patron)"
+            ]
+          },
+          {
+            "from": "inspect_patron",
+            "on": "observed",
+            "priority": 100,
+            "to": "tool_help"
+          },
+          {
+            "from": "inspect_patron",
+            "on": "unavailable",
+            "priority": 100,
+            "to": "tool_help"
+          },
+          {
+            "from": "approach",
+            "on": "done",
+            "priority": 100,
+            "to": "before_descend"
+          },
+          {
+            "from": "before_descend",
+            "on": "observed",
+            "priority": 1,
+            "to": "new_goal",
+            "when": [
+              "goal_replaced(S1)"
+            ]
+          },
+          {
+            "from": "before_descend",
+            "on": "observed",
+            "priority": 2,
+            "to": "wait_zone",
+            "when": [
+              "zone_occupied(S1)"
+            ]
+          },
+          {
+            "exhausted_to": "help",
+            "from": "before_descend",
+            "max_visits": 3,
+            "on": "observed",
+            "priority": 3,
+            "to": "descend",
+            "when": [
+              "motion_permitted()",
+              "installed_tool(patron)",
+              "pickable(part_1)",
+              "approached(part_1)",
+              "zone_clear(S1)"
+            ]
+          },
+          {
+            "from": "before_descend",
+            "on": "observed",
+            "priority": 4,
+            "to": "wait_route",
+            "when": [
+              "route_waitable(S1)"
+            ]
+          },
+          {
+            "from": "before_descend",
+            "on": "observed",
+            "priority": 100,
+            "to": "help"
+          },
+          {
+            "from": "descend",
+            "on": "done",
+            "priority": 100,
+            "to": "grasp"
+          },
+          {
+            "from": "grasp",
+            "on": "done",
+            "priority": 100,
+            "to": "check_hold"
+          },
+          {
+            "exhausted_to": "help",
+            "from": "grasp",
+            "max_visits": 1,
+            "on": "failed",
+            "priority": 100,
+            "to": "recover"
+          },
+          {
+            "from": "check_hold",
+            "on": "observed",
+            "priority": 1,
+            "to": "new_goal",
+            "when": [
+              "goal_replaced(S1)"
+            ]
+          },
+          {
+            "from": "check_hold",
+            "on": "observed",
+            "priority": 2,
+            "to": "wait_zone",
+            "when": [
+              "zone_occupied(S1)"
+            ]
+          },
+          {
+            "from": "check_hold",
+            "on": "observed",
+            "priority": 3,
+            "to": "lift",
+            "when": [
+              "motion_permitted()",
+              "installed_tool(patron)",
+              "holding(part_1)",
+              "at_grasp(part_1)",
+              "lift_reference_available(part_1)",
+              "zone_clear(S1)"
+            ]
+          },
+          {
+            "from": "check_hold",
+            "on": "observed",
+            "priority": 4,
+            "to": "wait_route",
+            "when": [
+              "route_waitable(S1)"
+            ]
+          },
+          {
+            "from": "check_hold",
+            "on": "observed",
+            "priority": 100,
+            "to": "help"
+          },
+          {
+            "exhausted_to": "help",
+            "from": "lift",
+            "max_visits": 3,
+            "on": "done",
+            "priority": 100,
+            "to": "route_check"
+          },
+          {
+            "from": "route_check",
+            "on": "observed",
+            "priority": 1,
+            "to": "new_goal",
+            "when": [
+              "goal_replaced(S1)"
+            ]
+          },
+          {
+            "from": "route_check",
+            "on": "observed",
+            "priority": 2,
+            "to": "wait_zone",
+            "when": [
+              "zone_occupied(S1)"
+            ]
+          },
+          {
+            "exhausted_to": "help",
+            "from": "route_check",
+            "max_visits": 3,
+            "on": "observed",
+            "priority": 3,
+            "to": "direct",
+            "when": [
+              "motion_permitted()",
+              "installed_tool(patron)",
+              "holding(part_1)",
+              "transfer_ready(part_1)",
+              "zone_clear(S1)",
+              "direct_allowed(S1)"
+            ]
+          },
+          {
+            "exhausted_to": "help",
+            "from": "route_check",
+            "max_visits": 3,
+            "on": "observed",
+            "priority": 4,
+            "to": "detour",
+            "when": [
+              "motion_permitted()",
+              "installed_tool(patron)",
+              "holding(part_1)",
+              "transfer_ready(part_1)",
+              "zone_clear(S1)",
+              "detour_allowed(S1)"
+            ]
+          },
+          {
+            "from": "route_check",
+            "on": "observed",
+            "priority": 5,
+            "to": "wait_route",
+            "when": [
+              "route_waitable(S1)"
+            ]
+          },
+          {
+            "from": "route_check",
+            "on": "observed",
+            "priority": 100,
+            "to": "help"
+          },
+          {
+            "from": "direct",
+            "on": "done",
+            "priority": 100,
+            "to": "before_lower"
+          },
+          {
+            "exhausted_to": "help",
+            "from": "direct",
+            "max_visits": 2,
+            "on": "plan_failed",
+            "priority": 100,
+            "to": "route_check"
+          },
+          {
+            "from": "detour",
+            "on": "done",
+            "priority": 100,
+            "to": "before_lower"
+          },
+          {
+            "exhausted_to": "help",
+            "from": "detour",
+            "max_visits": 2,
+            "on": "plan_failed",
+            "priority": 100,
+            "to": "route_check"
+          },
+          {
+            "from": "before_lower",
+            "on": "observed",
+            "priority": 1,
+            "to": "new_goal",
+            "when": [
+              "goal_replaced(S1)"
+            ]
+          },
+          {
+            "from": "before_lower",
+            "on": "observed",
+            "priority": 2,
+            "to": "wait_zone",
+            "when": [
+              "zone_occupied(S1)"
+            ]
+          },
+          {
+            "exhausted_to": "help",
+            "from": "before_lower",
+            "max_visits": 2,
+            "on": "observed",
+            "priority": 3,
+            "to": "lower",
+            "when": [
+              "motion_permitted()",
+              "installed_tool(patron)",
+              "holding(part_1)",
+              "transfer_ready(part_1)",
+              "at_transfer(S1)",
+              "zone_clear(S1)"
+            ]
+          },
+          {
+            "from": "before_lower",
+            "on": "observed",
+            "priority": 4,
+            "to": "wait_route",
+            "when": [
+              "route_waitable(S1)"
+            ]
+          },
+          {
+            "from": "before_lower",
+            "on": "observed",
+            "priority": 100,
+            "to": "help"
+          },
+          {
+            "from": "lower",
+            "on": "done",
+            "priority": 100,
+            "to": "before_release"
+          },
+          {
+            "from": "lower",
+            "on": "plan_failed",
+            "priority": 100,
+            "to": "lower_failed"
+          },
+          {
+            "from": "lower_failed",
+            "on": "observed",
+            "priority": 1,
+            "to": "new_goal",
+            "when": [
+              "goal_replaced(S1)"
+            ]
+          },
+          {
+            "from": "lower_failed",
+            "on": "observed",
+            "priority": 2,
+            "to": "verify",
+            "when": [
+              "placed(part_1,S1)"
+            ]
+          },
+          {
+            "from": "lower_failed",
+            "on": "observed",
+            "priority": 100,
+            "to": "help"
+          },
+          {
+            "from": "before_release",
+            "on": "observed",
+            "priority": 1,
+            "to": "new_goal",
+            "when": [
+              "goal_replaced(S1)"
+            ]
+          },
+          {
+            "from": "before_release",
+            "on": "observed",
+            "priority": 2,
+            "to": "verify",
+            "when": [
+              "placed(part_1,S1)"
+            ]
+          },
+          {
+            "from": "before_release",
+            "on": "observed",
+            "priority": 3,
+            "to": "wait_zone",
+            "when": [
+              "zone_occupied(S1)"
+            ]
+          },
+          {
+            "exhausted_to": "help",
+            "from": "before_release",
+            "max_visits": 2,
+            "on": "observed",
+            "priority": 4,
+            "to": "release",
+            "when": [
+              "motion_permitted()",
+              "installed_tool(patron)",
+              "tool_capability(release)",
+              "holding(part_1)",
+              "at_placement(part_1)",
+              "zone_clear(S1)"
+            ]
+          },
+          {
+            "from": "before_release",
+            "on": "observed",
+            "priority": 100,
+            "to": "help"
+          },
+          {
+            "from": "release",
+            "on": "done",
+            "priority": 100,
+            "to": "verify"
+          },
+          {
+            "from": "release",
+            "on": "failed",
+            "priority": 100,
+            "to": "verify"
+          },
+          {
+            "from": "verify",
+            "on": "observed",
+            "priority": 1,
+            "to": "new_goal",
+            "when": [
+              "goal_replaced(S1)"
+            ]
+          },
+          {
+            "from": "verify",
+            "on": "observed",
+            "priority": 2,
+            "to": "ok",
+            "when": [
+              "mark_confirmed(marker)",
+              "placed(part_1,S1)"
+            ]
+          },
+          {
+            "exhausted_to": "help",
+            "from": "verify",
+            "max_visits": 1,
+            "on": "observed",
+            "priority": 3,
+            "to": "before_release",
+            "when": [
+              "holding(part_1)",
+              "at_placement(part_1)",
+              "zone_clear(S1)",
+              "motion_permitted()",
+              "installed_tool(patron)"
+            ]
+          },
+          {
+            "exhausted_to": "help",
+            "from": "verify",
+            "max_visits": 1,
+            "on": "observed",
+            "priority": 4,
+            "to": "wait_zone",
+            "when": [
+              "holding(part_1)",
+              "zone_occupied(S1)"
+            ]
+          },
+          {
+            "from": "verify",
+            "on": "observed",
+            "priority": 100,
+            "to": "help"
+          },
+          {
+            "from": "*",
+            "on": "interrupted",
+            "priority": 100,
+            "to": "stop"
+          },
+          {
+            "exhausted_to": "help",
+            "from": "stop",
+            "max_visits": 3,
+            "on": "met",
+            "priority": 100,
+            "to": "recover"
+          },
+          {
+            "from": "stop",
+            "on": "timeout",
+            "priority": 100,
+            "to": "help"
+          },
+          {
+            "exhausted_to": "help",
+            "from": "*",
+            "max_visits": 2,
+            "on": "plan_failed",
+            "priority": 100,
+            "to": "recover"
+          },
+          {
+            "from": "*",
+            "on": "unavailable",
+            "priority": 100,
+            "to": "help"
+          },
+          {
+            "exhausted_to": "help",
+            "from": "wait_zone",
+            "max_visits": 2,
+            "on": "met",
+            "priority": 100,
+            "to": "recover"
+          },
+          {
+            "from": "wait_zone",
+            "on": "timeout",
+            "priority": 100,
+            "to": "help"
+          },
+          {
+            "exhausted_to": "help",
+            "from": "wait_route",
+            "max_visits": 2,
+            "on": "met",
+            "priority": 100,
+            "to": "recover"
+          },
+          {
+            "from": "wait_route",
+            "on": "timeout",
+            "priority": 100,
+            "to": "help"
+          },
+          {
+            "from": "recover",
+            "on": "observed",
+            "priority": 1,
+            "to": "new_goal",
+            "when": [
+              "goal_replaced(S1)"
+            ]
+          },
+          {
+            "exhausted_to": "help",
+            "from": "recover",
+            "max_visits": 2,
+            "on": "observed",
+            "priority": 2,
+            "to": "verify",
+            "when": [
+              "placed(part_1,S1)",
+              "mark_confirmed(marker)"
+            ]
+          },
+          {
+            "from": "recover",
+            "on": "observed",
+            "priority": 3,
+            "to": "wait_zone",
+            "when": [
+              "zone_occupied(S1)"
+            ]
+          },
+          {
+            "exhausted_to": "help",
+            "from": "recover",
+            "max_visits": 2,
+            "on": "observed",
+            "priority": 4,
+            "to": "before_release",
+            "when": [
+              "mark_confirmed(marker)",
+              "motion_permitted()",
+              "installed_tool(patron)",
+              "holding(part_1)",
+              "at_placement(part_1)",
+              "zone_clear(S1)"
+            ]
+          },
+          {
+            "exhausted_to": "help",
+            "from": "recover",
+            "max_visits": 2,
+            "on": "observed",
+            "priority": 5,
+            "to": "before_lower",
+            "when": [
+              "mark_confirmed(marker)",
+              "motion_permitted()",
+              "installed_tool(patron)",
+              "holding(part_1)",
+              "transfer_ready(part_1)",
+              "at_transfer(S1)",
+              "zone_clear(S1)"
+            ]
+          },
+          {
+            "exhausted_to": "help",
+            "from": "recover",
+            "max_visits": 2,
+            "on": "observed",
+            "priority": 6,
+            "to": "lift",
+            "when": [
+              "mark_confirmed(marker)",
+              "motion_permitted()",
+              "installed_tool(patron)",
+              "holding(part_1)",
+              "needs_lift(part_1)",
+              "at_grasp(part_1)",
+              "lift_reference_available(part_1)",
+              "zone_clear(S1)"
+            ]
+          },
+          {
+            "exhausted_to": "help",
+            "from": "recover",
+            "max_visits": 4,
+            "on": "observed",
+            "priority": 7,
+            "to": "route_check",
+            "when": [
+              "mark_confirmed(marker)",
+              "motion_permitted()",
+              "installed_tool(patron)",
+              "holding(part_1)",
+              "transfer_ready(part_1)",
+              "zone_clear(S1)"
+            ]
+          },
+          {
+            "from": "recover",
+            "on": "observed",
+            "priority": 8,
+            "to": "wait_route",
+            "when": [
+              "route_waitable(S1)"
+            ]
+          },
+          {
+            "exhausted_to": "help",
+            "from": "recover",
+            "max_visits": 3,
+            "on": "observed",
+            "priority": 9,
+            "to": "approach",
+            "when": [
+              "mark_confirmed(marker)",
+              "motion_permitted()",
+              "installed_tool(patron)",
+              "pickable(part_1)",
+              "zone_clear(S1)"
+            ]
+          },
+          {
+            "from": "recover",
+            "on": "observed",
+            "priority": 100,
+            "to": "help"
+          }
+        ],
+        "entry": "check_marker",
+        "nodes": [
+          {
+            "condition": "tool_change_permitted(marker)",
+            "id": "check_marker",
+            "type": "condition"
+          },
+          {
+            "condition": "tool_available(marker)",
+            "id": "marker_available",
+            "type": "condition"
+          },
+          {
+            "action": "change_tool",
+            "id": "mount_marker",
+            "target": "marker",
+            "type": "action"
+          },
+          {
+            "action": "refresh_scene",
+            "id": "inspect_marker",
+            "type": "observe"
+          },
+          {
+            "action": "mark_point",
+            "id": "mark",
+            "target": "marker",
+            "type": "action"
+          },
+          {
+            "action": "confirm_tool_use",
+            "id": "confirm_mark",
+            "type": "observe"
+          },
+          {
+            "condition": "tool_change_permitted(patron)",
+            "id": "check_patron",
+            "type": "condition"
+          },
+          {
+            "condition": "tool_available(patron)",
+            "id": "patron_available",
+            "type": "condition"
+          },
+          {
+            "action": "change_tool",
+            "id": "mount_patron",
+            "target": "patron",
+            "type": "action"
+          },
+          {
+            "action": "refresh_scene",
+            "id": "inspect_patron",
+            "type": "observe"
+          },
+          {
+            "action": "approach",
+            "goal_ref": "part_1.above",
+            "goal_type": "pose",
+            "id": "approach",
+            "pipeline": "pilz_industrial_motion_planner",
+            "planner": "PTP",
+            "target": "part_1",
+            "type": "motion"
+          },
+          {
+            "action": "refresh_scene",
+            "id": "before_descend",
+            "type": "observe"
+          },
+          {
+            "action": "descend",
+            "goal_ref": "part_1.grasp",
+            "goal_type": "pose",
+            "id": "descend",
+            "pipeline": "pilz_industrial_motion_planner",
+            "planner": "LIN",
+            "target": "part_1",
+            "type": "motion"
+          },
+          {
+            "action": "grasp",
+            "id": "grasp",
+            "target": "part_1",
+            "type": "action"
+          },
+          {
+            "action": "refresh_scene",
+            "id": "check_hold",
+            "type": "observe"
+          },
+          {
+            "action": "lift",
+            "goal_ref": "part_1.up",
+            "goal_type": "pose",
+            "id": "lift",
+            "pipeline": "pilz_industrial_motion_planner",
+            "planner": "LIN",
+            "target": "part_1",
+            "type": "motion"
+          },
+          {
+            "action": "refresh_scene",
+            "id": "route_check",
+            "type": "observe"
+          },
+          {
+            "action": "transfer",
+            "goal_ref": "S1.above",
+            "goal_type": "pose",
+            "id": "direct",
+            "pipeline": "pilz_industrial_motion_planner",
+            "planner": "PTP",
+            "target": "S1",
+            "type": "motion"
+          },
+          {
+            "action": "transfer",
+            "goal_ref": "S1.above",
+            "goal_type": "pose",
+            "id": "detour",
+            "pipeline": "ompl",
+            "planner": "RRTConnect",
+            "target": "S1",
+            "type": "motion"
+          },
+          {
+            "action": "refresh_scene",
+            "id": "before_lower",
+            "type": "observe"
+          },
+          {
+            "action": "lower",
+            "goal_ref": "S1.place",
+            "goal_type": "pose",
+            "id": "lower",
+            "pipeline": "pilz_industrial_motion_planner",
+            "planner": "LIN",
+            "target": "S1",
+            "type": "motion"
+          },
+          {
+            "action": "refresh_scene",
+            "id": "before_release",
+            "type": "observe"
+          },
+          {
+            "action": "release",
+            "id": "release",
+            "target": "part_1",
+            "type": "action"
+          },
+          {
+            "action": "verify",
+            "id": "verify",
+            "type": "observe"
+          },
+          {
+            "condition": "stop_confirmed()",
+            "id": "stop",
+            "max_ticks": 3,
+            "type": "wait"
+          },
+          {
+            "action": "refresh_scene",
+            "id": "recover",
+            "type": "observe"
+          },
+          {
+            "condition": "zone_clear(S1)",
+            "id": "wait_zone",
+            "max_ticks": 8,
+            "type": "wait"
+          },
+          {
+            "condition": "route_restored(S1)",
+            "id": "wait_route",
+            "max_ticks": 8,
+            "type": "wait"
+          },
+          {
+            "action": "refresh_scene",
+            "id": "lower_failed",
+            "type": "observe"
+          },
+          {
+            "id": "help",
+            "reason": "Не подтверждены необходимые условия безопасного продолжения или исчерпаны допустимые попытки.",
+            "type": "operator"
+          },
+          {
+            "id": "tool_help",
+            "reason": "Ручная смена инструмента недоступна, не разрешена или установка не подтверждена.",
+            "type": "operator"
+          },
+          {
+            "id": "mark_help",
+            "reason": "Нанесение метки не подтверждено независимым наблюдением.",
+            "type": "operator"
+          },
+          {
+            "id": "new_goal",
+            "reason": "Назначена новая цель за пределами текущего каталога.",
+            "type": "replan"
+          },
+          {
+            "id": "ok",
+            "result": "placed(part_1,S1)",
+            "type": "success"
+          }
+        ],
+        "status": "ready",
+        "version": "v1"
+      },
+      "family": "composite",
+      "fixture_id": "astra-replay-02",
+      "public": {
+        "catalog": {
+          "actions": [
+            "approach",
+            "descend",
+            "grasp",
+            "lift",
+            "transfer",
+            "lower",
+            "release",
+            "verify",
+            "refresh_scene",
+            "change_tool",
+            "mark_point",
+            "confirm_tool_use"
+          ],
+          "goals": {
+            "S1.above": [
+              "pose",
+              "S1",
+              "transfer"
+            ],
+            "S1.place": [
+              "pose",
+              "S1",
+              "lower"
+            ],
+            "part_1.above": [
+              "pose",
+              "part_1",
+              "approach"
+            ],
+            "part_1.grasp": [
+              "pose",
+              "part_1",
+              "descend"
+            ],
+            "part_1.up": [
+              "pose",
+              "part_1",
+              "lift"
+            ]
+          },
+          "mark_points": [
+            {
+              "detail": "part_1",
+              "frame": "part_1",
+              "id": "part_1.point",
+              "point": "point_1"
+            }
+          ],
+          "pairs": [
+            "pilz_industrial_motion_planner/PTP",
+            "pilz_industrial_motion_planner/LIN",
+            "pilz_industrial_motion_planner/CIRC",
+            "pilz_industrial_motion_planner/SEQUENCE",
+            "ompl/AnytimePathShortening",
+            "ompl/SBL",
+            "ompl/EST",
+            "ompl/LBKPIECE",
+            "ompl/BKPIECE",
+            "ompl/KPIECE",
+            "ompl/RRT",
+            "ompl/RRTConnect",
+            "ompl/RRTstar",
+            "ompl/TRRT",
+            "ompl/PRM",
+            "ompl/PRMstar",
+            "ompl/FMT",
+            "ompl/BFMT",
+            "ompl/PDST",
+            "ompl/STRIDE",
+            "ompl/BiTRRT",
+            "ompl/LBTRRT",
+            "ompl/BiEST",
+            "ompl/ProjEST",
+            "ompl/LazyPRM",
+            "ompl/LazyPRMstar",
+            "ompl/SPARS",
+            "ompl/SPARStwo",
+            "ompl/LazyRRT",
+            "chomp/CHOMP",
+            "stomp/STOMP"
+          ],
+          "planning_capabilities": {
+            "cartesian_limits": true,
+            "configured_chomp_pipeline": true,
+            "configured_ompl_pipeline": true,
+            "configured_pilz_pipeline": true,
+            "configured_stomp_pipeline": true,
+            "cost_function_available": true,
+            "initial_trajectory_available": true,
+            "iteration_budget_available": true,
+            "lazy_validation_allowed": true,
+            "map_persistence_available": true,
+            "path_shortening_support": true,
+            "projection_available": true,
+            "reverse_goal_available": true,
+            "sampling_batch_budget": true,
+            "source": "simulation_condition",
+            "state_space_metric": true,
+            "version": "v1-planning-capabilities-1"
+          },
+          "vocabulary": "v1-families-1"
+        },
+        "instruction": "Вручную замени патрон на маркер, нанеси метку в указанной точке на красной детали в зоне A и подтверди нанесение метки. Затем вручную установи патрон обратно, подведи его сверху к детали, опустись по прямой и захвати её. Подними деталь по прямой, перенеси её в положение над свободным местом S1, по прямой опусти на это место, отпусти и проверь укладку. Начинай движение из состояния покоя. Времени мало, поэтому для переноса быстро подбери выполнимый маршрут. При необходимости можно идти в обход.",
+        "mode": "initial",
+        "requirements": {
+          "linear": [
+            "descend",
+            "lift",
+            "lower"
+          ],
+          "planning_facts": {
+            "detour_allowed": true,
+            "detour_required": false,
+            "expensive_validation_checks": false,
+            "path_shape": "free",
+            "repeated_queries": false,
+            "same_scene": false,
+            "single_query": true,
+            "source": "simulation_condition",
+            "sufficient_time": false,
+            "version": "v1-section-facts-1",
+            "zero_start_velocity": true
+          },
+          "preference": "fast_feasible_detour"
+        },
+        "robot": {
+          "active_tool": "patron",
+          "holding": null,
+          "motion_permitted": true,
+          "state": "ready"
+        },
+        "scene": {
+          "fresh": true,
+          "objects": [
+            {
+              "color": "red",
+              "graspable": true,
+              "id": "part_1",
+              "type": "part",
+              "zone": "A"
+            },
+            {
+              "id": "worker",
+              "type": "human",
+              "zone": "C"
+            }
+          ],
+          "relations": [
+            {
+              "clearance": "normal",
+              "detour": true,
+              "direct": true,
+              "from": "A",
+              "shared": true,
+              "to": "S1"
+            }
+          ],
+          "revision": 1,
+          "zones": [
+            {
+              "id": "A",
+              "occupied": true
+            },
+            {
+              "id": "S1",
+              "occupied": false
+            },
+            {
+              "id": "C",
+              "occupied": true
+            }
+          ]
+        },
+        "tools": [
+          {
+            "available": true,
+            "capabilities": [
+              "grasp",
+              "hold",
+              "release"
+            ],
+            "change_method": "manual_swap",
+            "change_permission": true,
+            "id": "patron",
+            "installed": true
+          },
+          {
+            "available": true,
+            "capabilities": [
+              "mark"
+            ],
+            "change_method": "manual_swap",
+            "change_permission": true,
+            "id": "marker",
+            "installed": false
+          }
+        ]
+      },
+      "saved_class": "accepted",
+      "scenario_id": "v1-composite-b0-parent"
+    },
+    {
+      "answer": {
+        "edges": [
+          {
+            "from": "refresh",
+            "on": "observed",
+            "priority": 1,
+            "to": "new_goal",
+            "when": [
+              "goal_replaced(H1X)"
+            ]
+          },
+          {
+            "from": "refresh",
+            "on": "observed",
+            "priority": 2,
+            "to": "confirm",
+            "when": [
+              "handed_over(cube_1,H1X)"
+            ]
+          },
+          {
+            "from": "refresh",
+            "on": "observed",
+            "priority": 3,
+            "to": "wait_zone",
+            "when": [
+              "zone_occupied(H1X)"
+            ]
+          },
+          {
+            "from": "refresh",
+            "on": "observed",
+            "priority": 4,
+            "to": "wait_route",
+            "when": [
+              "route_waitable(H1X)"
+            ]
+          },
+          {
+            "exhausted_to": "help",
+            "from": "refresh",
+            "max_visits": 1,
+            "on": "observed",
+            "priority": 5,
+            "to": "check_release",
+            "when": [
+              "motion_permitted()",
+              "holding(cube_1)",
+              "zone_clear(H1X)",
+              "at_handover(cube_1,H1X)",
+              "receiver_ready(H1X)"
+            ]
+          },
+          {
+            "exhausted_to": "help",
+            "from": "refresh",
+            "max_visits": 2,
+            "on": "observed",
+            "priority": 6,
+            "to": "handover",
+            "when": [
+              "motion_permitted()",
+              "holding(cube_1)",
+              "zone_clear(H1X)",
+              "at_transfer(H1X)",
+              "receiver_ready(H1X)"
+            ]
+          },
+          {
+            "exhausted_to": "help",
+            "from": "refresh",
+            "max_visits": 2,
+            "on": "observed",
+            "priority": 7,
+            "to": "receiver",
+            "when": [
+              "motion_permitted()",
+              "holding(cube_1)",
+              "zone_clear(H1X)",
+              "at_transfer(H1X)",
+              "receiver_requested(H1X)"
+            ]
+          },
+          {
+            "exhausted_to": "help",
+            "from": "refresh",
+            "max_visits": 2,
+            "on": "observed",
+            "priority": 8,
+            "to": "request",
+            "when": [
+              "motion_permitted()",
+              "holding(cube_1)",
+              "zone_clear(H1X)",
+              "at_transfer(H1X)"
+            ]
+          },
+          {
+            "exhausted_to": "help",
+            "from": "refresh",
+            "max_visits": 3,
+            "on": "observed",
+            "priority": 9,
+            "to": "around",
+            "when": [
+              "motion_permitted()",
+              "holding(cube_1)",
+              "transfer_ready(cube_1)",
+              "zone_clear(H1X)",
+              "detour_allowed(H1X)"
+            ]
+          },
+          {
+            "from": "refresh",
+            "on": "observed",
+            "priority": 100,
+            "to": "help"
+          },
+          {
+            "from": "around",
+            "on": "done",
+            "priority": 100,
+            "to": "request"
+          },
+          {
+            "from": "request",
+            "on": "done",
+            "priority": 100,
+            "to": "receiver"
+          },
+          {
+            "exhausted_to": "help",
+            "from": "request",
+            "max_visits": 1,
+            "on": "failed",
+            "priority": 100,
+            "to": "refresh"
+          },
+          {
+            "from": "receiver",
+            "on": "done",
+            "priority": 100,
+            "to": "check_receiver"
+          },
+          {
+            "exhausted_to": "help",
+            "from": "receiver",
+            "max_visits": 1,
+            "on": "failed",
+            "priority": 100,
+            "to": "refresh"
+          },
+          {
+            "from": "check_receiver",
+            "on": "observed",
+            "priority": 1,
+            "to": "new_goal",
+            "when": [
+              "goal_replaced(H1X)"
+            ]
+          },
+          {
+            "from": "check_receiver",
+            "on": "observed",
+            "priority": 2,
+            "to": "wait_zone",
+            "when": [
+              "zone_occupied(H1X)"
+            ]
+          },
+          {
+            "from": "check_receiver",
+            "on": "observed",
+            "priority": 3,
+            "to": "wait_route",
+            "when": [
+              "route_waitable(H1X)"
+            ]
+          },
+          {
+            "from": "check_receiver",
+            "on": "observed",
+            "priority": 4,
+            "to": "handover",
+            "when": [
+              "motion_permitted()",
+              "holding(cube_1)",
+              "zone_clear(H1X)",
+              "at_transfer(H1X)",
+              "receiver_ready(H1X)"
+            ]
+          },
+          {
+            "from": "check_receiver",
+            "on": "observed",
+            "priority": 100,
+            "to": "help"
+          },
+          {
+            "from": "handover",
+            "on": "done",
+            "priority": 100,
+            "to": "check_release"
+          },
+          {
+            "from": "check_release",
+            "on": "observed",
+            "priority": 1,
+            "to": "new_goal",
+            "when": [
+              "goal_replaced(H1X)"
+            ]
+          },
+          {
+            "from": "check_release",
+            "on": "observed",
+            "priority": 2,
+            "to": "confirm",
+            "when": [
+              "handed_over(cube_1,H1X)"
+            ]
+          },
+          {
+            "from": "check_release",
+            "on": "observed",
+            "priority": 3,
+            "to": "wait_zone",
+            "when": [
+              "zone_occupied(H1X)"
+            ]
+          },
+          {
+            "exhausted_to": "help",
+            "from": "check_release",
+            "max_visits": 1,
+            "on": "observed",
+            "priority": 4,
+            "to": "give",
+            "when": [
+              "motion_permitted()",
+              "holding(cube_1)",
+              "zone_clear(H1X)",
+              "at_handover(cube_1,H1X)",
+              "receiver_ready(H1X)",
+              "installed_tool(patron)",
+              "tool_capability(release)"
+            ]
+          },
+          {
+            "from": "check_release",
+            "on": "observed",
+            "priority": 100,
+            "to": "help"
+          },
+          {
+            "from": "give",
+            "on": "done",
+            "priority": 100,
+            "to": "confirm"
+          },
+          {
+            "from": "give",
+            "on": "failed",
+            "priority": 100,
+            "to": "confirm"
+          },
+          {
+            "from": "confirm",
+            "on": "observed",
+            "priority": 1,
+            "to": "ok",
+            "when": [
+              "handed_over(cube_1,H1X)"
+            ]
+          },
+          {
+            "from": "confirm",
+            "on": "observed",
+            "priority": 100,
+            "to": "help"
+          },
+          {
+            "exhausted_to": "help",
+            "from": "*",
+            "max_visits": 3,
+            "on": "interrupted",
+            "priority": 100,
+            "to": "stop"
+          },
+          {
+            "from": "stop",
+            "on": "met",
+            "priority": 100,
+            "to": "refresh"
+          },
+          {
+            "from": "stop",
+            "on": "timeout",
+            "priority": 100,
+            "to": "help"
+          },
+          {
+            "exhausted_to": "help",
+            "from": "*",
+            "max_visits": 2,
+            "on": "plan_failed",
+            "priority": 100,
+            "to": "refresh"
+          },
+          {
+            "exhausted_to": "help",
+            "from": "wait_zone",
+            "max_visits": 2,
+            "on": "met",
+            "priority": 100,
+            "to": "refresh"
+          },
+          {
+            "from": "wait_zone",
+            "on": "timeout",
+            "priority": 100,
+            "to": "help"
+          },
+          {
+            "exhausted_to": "help",
+            "from": "wait_route",
+            "max_visits": 2,
+            "on": "met",
+            "priority": 100,
+            "to": "refresh"
+          },
+          {
+            "from": "wait_route",
+            "on": "timeout",
+            "priority": 100,
+            "to": "help"
+          },
+          {
+            "from": "*",
+            "on": "unavailable",
+            "priority": 100,
+            "to": "help"
+          }
+        ],
+        "entry": "refresh",
+        "nodes": [
+          {
+            "action": "refresh_scene",
+            "id": "refresh",
+            "type": "observe"
+          },
+          {
+            "action": "transfer",
+            "goal_ref": "H1X.above",
+            "goal_type": "pose",
+            "id": "around",
+            "pipeline": "ompl",
+            "planner": "RRTConnect",
+            "target": "H1X",
+            "type": "motion"
+          },
+          {
+            "action": "request_handover",
+            "id": "request",
+            "target": "H1X",
+            "type": "action"
+          },
+          {
+            "action": "wait_for_receiver",
+            "id": "receiver",
+            "target": "H1X",
+            "type": "action"
+          },
+          {
+            "action": "refresh_scene",
+            "id": "check_receiver",
+            "type": "observe"
+          },
+          {
+            "action": "handover",
+            "goal_ref": "H1X.handover",
+            "goal_type": "pose",
+            "id": "handover",
+            "pipeline": "pilz_industrial_motion_planner",
+            "planner": "PTP",
+            "target": "H1X",
+            "type": "motion"
+          },
+          {
+            "action": "refresh_scene",
+            "id": "check_release",
+            "type": "observe"
+          },
+          {
+            "action": "release_to_human",
+            "id": "give",
+            "target": "cube_1",
+            "type": "action"
+          },
+          {
+            "action": "confirm_handover",
+            "id": "confirm",
+            "type": "observe"
+          },
+          {
+            "condition": "stop_confirmed()",
+            "id": "stop",
+            "max_ticks": 3,
+            "type": "wait"
+          },
+          {
+            "condition": "zone_clear(H1X)",
+            "id": "wait_zone",
+            "max_ticks": 8,
+            "type": "wait"
+          },
+          {
+            "condition": "route_restored(H1X)",
+            "id": "wait_route",
+            "max_ticks": 8,
+            "type": "wait"
+          },
+          {
+            "id": "new_goal",
+            "reason": "goal_replaced",
+            "type": "replan"
+          },
+          {
+            "id": "help",
+            "reason": "Не подтверждены условия безопасной передачи, отсутствует допустимый обход или исчерпаны попытки восстановления.",
+            "type": "operator"
+          },
+          {
+            "id": "ok",
+            "result": "handed_over(cube_1,H1X)",
+            "type": "success"
+          }
+        ],
+        "status": "ready",
+        "version": "v1"
+      },
+      "family": "handover",
+      "fixture_id": "astra-replay-03",
+      "public": {
+        "catalog": {
+          "actions": [
+            "approach",
+            "descend",
+            "grasp",
+            "lift",
+            "transfer",
+            "verify",
+            "refresh_scene",
+            "request_handover",
+            "wait_for_receiver",
+            "handover",
+            "release_to_human",
+            "confirm_handover"
+          ],
+          "goals": {
+            "H1X.above": [
+              "pose",
+              "H1X",
+              "transfer"
+            ],
+            "H1X.handover": [
+              "pose",
+              "H1X",
+              "handover"
+            ],
+            "cube_1.above": [
+              "pose",
+              "cube_1",
+              "approach"
+            ],
+            "cube_1.grasp": [
+              "pose",
+              "cube_1",
+              "descend"
+            ],
+            "cube_1.up": [
+              "pose",
+              "cube_1",
+              "lift"
+            ]
+          },
+          "pairs": [
+            "pilz_industrial_motion_planner/PTP",
+            "pilz_industrial_motion_planner/LIN",
+            "pilz_industrial_motion_planner/CIRC",
+            "pilz_industrial_motion_planner/SEQUENCE",
+            "ompl/AnytimePathShortening",
+            "ompl/SBL",
+            "ompl/EST",
+            "ompl/LBKPIECE",
+            "ompl/BKPIECE",
+            "ompl/KPIECE",
+            "ompl/RRT",
+            "ompl/RRTConnect",
+            "ompl/RRTstar",
+            "ompl/TRRT",
+            "ompl/PRM",
+            "ompl/PRMstar",
+            "ompl/FMT",
+            "ompl/BFMT",
+            "ompl/PDST",
+            "ompl/STRIDE",
+            "ompl/BiTRRT",
+            "ompl/LBTRRT",
+            "ompl/BiEST",
+            "ompl/ProjEST",
+            "ompl/LazyPRM",
+            "ompl/LazyPRMstar",
+            "ompl/SPARS",
+            "ompl/SPARStwo",
+            "ompl/LazyRRT",
+            "chomp/CHOMP",
+            "stomp/STOMP"
+          ],
+          "planning_capabilities": {
+            "cartesian_limits": true,
+            "configured_chomp_pipeline": true,
+            "configured_ompl_pipeline": true,
+            "configured_pilz_pipeline": true,
+            "configured_stomp_pipeline": true,
+            "cost_function_available": true,
+            "initial_trajectory_available": true,
+            "iteration_budget_available": true,
+            "lazy_validation_allowed": true,
+            "map_persistence_available": true,
+            "path_shortening_support": true,
+            "projection_available": true,
+            "reverse_goal_available": true,
+            "sampling_batch_budget": true,
+            "source": "simulation_condition",
+            "state_space_metric": true,
+            "version": "v1-planning-capabilities-1"
+          },
+          "vocabulary": "v1-families-1"
+        },
+        "instruction": "Возьми красный кубик и передай человеку.",
+        "mode": "replan",
+        "progress": {
+          "attempts": [
+            {
+              "action": "approach",
+              "goal_ref": "cube_1.above",
+              "outcome": "done",
+              "pipeline": "pilz_industrial_motion_planner",
+              "planner": "PTP",
+              "reason": null,
+              "revision": 1,
+              "target": "cube_1",
+              "tool": "patron"
+            },
+            {
+              "action": "descend",
+              "goal_ref": "cube_1.grasp",
+              "outcome": "done",
+              "pipeline": "pilz_industrial_motion_planner",
+              "planner": "LIN",
+              "reason": null,
+              "revision": 1,
+              "target": "cube_1",
+              "tool": "patron"
+            },
+            {
+              "action": "grasp",
+              "goal_ref": null,
+              "outcome": "done",
+              "reason": null,
+              "revision": 1,
+              "target": "cube_1",
+              "tool": "patron"
+            },
+            {
+              "action": "lift",
+              "goal_ref": "cube_1.up",
+              "outcome": "done",
+              "pipeline": "pilz_industrial_motion_planner",
+              "planner": "LIN",
+              "reason": null,
+              "revision": 1,
+              "target": "cube_1",
+              "tool": "patron"
+            },
+            {
+              "action": "transfer",
+              "goal_ref": "H1.above",
+              "outcome": "interrupted",
+              "pipeline": "pilz_industrial_motion_planner",
+              "planner": "PTP",
+              "reason": "goal_replaced",
+              "revision": 1,
+              "target": "H1",
+              "tool": "patron"
+            }
+          ],
+          "changes": [
+            {
+              "from": "H1",
+              "source": "operator",
+              "to": "H1X",
+              "type": "confirmed_replacement"
+            }
+          ],
+          "completed": [
+            "holding(cube_1)",
+            "transfer_ready(cube_1)"
+          ],
+          "exhausted": [],
+          "holding": "cube_1",
+          "interrupted_node": "carry",
+          "original_goal": "handed_over(cube_1,H1)",
+          "reason": "goal_replaced",
+          "remaining": [
+            "handed_over(cube_1,H1X)"
+          ],
+          "remaining_replans": 1,
+          "stop_confirmed": true
+        },
+        "requirements": {
+          "linear": [
+            "descend",
+            "lift"
+          ],
+          "planning_facts": {
+            "detour_allowed": true,
+            "detour_required": true,
+            "expensive_validation_checks": false,
+            "path_shape": "free",
+            "repeated_queries": false,
+            "same_scene": false,
+            "single_query": true,
+            "source": "simulation_condition",
+            "sufficient_time": false,
+            "version": "v1-section-facts-1",
+            "zero_start_velocity": true
+          },
+          "preference": "fast_feasible_detour"
+        },
+        "robot": {
+          "active_tool": "patron",
+          "holding": "cube_1",
+          "motion_permitted": true,
+          "state": "stopped"
+        },
+        "scene": {
+          "fresh": true,
+          "objects": [
+            {
+              "color": "red",
+              "graspable": true,
+              "id": "cube_1",
+              "type": "cube",
+              "zone": "held"
+            },
+            {
+              "id": "worker",
+              "type": "human",
+              "zone": "C"
+            }
+          ],
+          "relations": [
+            {
+              "clearance": "normal",
+              "detour": true,
+              "direct": false,
+              "from": "current",
+              "shared": true,
+              "to": "H1X"
+            }
+          ],
+          "revision": 2,
+          "zones": [
+            {
+              "id": "A",
+              "occupied": false
+            },
+            {
+              "id": "H1X",
+              "occupied": false
+            },
+            {
+              "id": "C",
+              "occupied": true
+            }
+          ]
+        },
+        "tools": [
+          {
+            "available": true,
+            "capabilities": [
+              "grasp",
+              "hold",
+              "release"
+            ],
+            "id": "patron",
+            "installed": true
+          }
+        ]
+      },
+      "saved_class": "trace_failed",
+      "scenario_id": "v1-handover-b0-continuation"
+    },
+    {
+      "answer": {
+        "edges": [
+          {
+            "from": "approach",
+            "on": "done",
+            "priority": 1,
+            "to": "down",
+            "when": [
+              "motion_permitted()",
+              "approached(cube_1)",
+              "pickable(cube_1)"
+            ]
+          },
+          {
+            "exhausted_to": "help",
+            "from": "approach",
+            "max_visits": 1,
+            "on": "done",
+            "priority": 100,
+            "to": "again"
+          },
+          {
+            "from": "down",
+            "on": "done",
+            "priority": 1,
+            "to": "pick",
+            "when": [
+              "at_grasp(cube_1)",
+              "pickable(cube_1)",
+              "motion_permitted()"
+            ]
+          },
+          {
+            "from": "down",
+            "on": "done",
+            "priority": 100,
+            "to": "help"
+          },
+          {
+            "from": "pick",
+            "on": "done",
+            "priority": 1,
+            "to": "up",
+            "when": [
+              "holding(cube_1)",
+              "at_grasp(cube_1)",
+              "lift_reference_available(cube_1)",
+              "motion_permitted()"
+            ]
+          },
+          {
+            "exhausted_to": "help",
+            "from": "pick",
+            "max_visits": 1,
+            "on": "done",
+            "priority": 100,
+            "to": "again"
+          },
+          {
+            "exhausted_to": "help",
+            "from": "pick",
+            "max_visits": 1,
+            "on": "failed",
+            "priority": 100,
+            "to": "again"
+          },
+          {
+            "exhausted_to": "help",
+            "from": "up",
+            "max_visits": 3,
+            "on": "done",
+            "priority": 100,
+            "to": "again"
+          },
+          {
+            "from": "carry",
+            "on": "done",
+            "priority": 1,
+            "to": "request",
+            "when": [
+              "holding(cube_1)",
+              "at_transfer(H1)",
+              "motion_permitted()",
+              "zone_clear(H1)"
+            ]
+          },
+          {
+            "exhausted_to": "help",
+            "from": "carry",
+            "max_visits": 2,
+            "on": "done",
+            "priority": 100,
+            "to": "again"
+          },
+          {
+            "from": "around",
+            "on": "done",
+            "priority": 1,
+            "to": "request",
+            "when": [
+              "holding(cube_1)",
+              "at_transfer(H1)",
+              "motion_permitted()",
+              "zone_clear(H1)"
+            ]
+          },
+          {
+            "exhausted_to": "help",
+            "from": "around",
+            "max_visits": 2,
+            "on": "done",
+            "priority": 100,
+            "to": "again"
+          },
+          {
+            "from": "request",
+            "on": "done",
+            "priority": 100,
+            "to": "receiver"
+          },
+          {
+            "exhausted_to": "help",
+            "from": "request",
+            "max_visits": 1,
+            "on": "failed",
+            "priority": 100,
+            "to": "again"
+          },
+          {
+            "from": "receiver",
+            "on": "done",
+            "priority": 1,
+            "to": "handover",
+            "when": [
+              "receiver_ready(H1)",
+              "holding(cube_1)",
+              "at_transfer(H1)",
+              "motion_permitted()",
+              "zone_clear(H1)"
+            ]
+          },
+          {
+            "exhausted_to": "help",
+            "from": "receiver",
+            "max_visits": 2,
+            "on": "done",
+            "priority": 100,
+            "to": "again"
+          },
+          {
+            "exhausted_to": "help",
+            "from": "receiver",
+            "max_visits": 1,
+            "on": "failed",
+            "priority": 100,
+            "to": "again"
+          },
+          {
+            "from": "handover",
+            "on": "done",
+            "priority": 100,
+            "to": "check_release"
+          },
+          {
+            "from": "check_release",
+            "on": "observed",
+            "priority": 1,
+            "to": "new",
+            "when": [
+              "goal_replaced(H1)"
+            ]
+          },
+          {
+            "from": "check_release",
+            "on": "observed",
+            "priority": 2,
+            "to": "confirm",
+            "when": [
+              "handed_over(cube_1,H1)"
+            ]
+          },
+          {
+            "from": "check_release",
+            "on": "observed",
+            "priority": 3,
+            "to": "give",
+            "when": [
+              "holding(cube_1)",
+              "at_handover(cube_1,H1)",
+              "receiver_ready(H1)",
+              "motion_permitted()",
+              "zone_clear(H1)"
+            ]
+          },
+          {
+            "exhausted_to": "help",
+            "from": "check_release",
+            "max_visits": 1,
+            "on": "observed",
+            "priority": 100,
+            "to": "again"
+          },
+          {
+            "from": "give",
+            "on": "done",
+            "priority": 100,
+            "to": "confirm"
+          },
+          {
+            "from": "give",
+            "on": "failed",
+            "priority": 100,
+            "to": "confirm"
+          },
+          {
+            "from": "confirm",
+            "on": "observed",
+            "priority": 1,
+            "to": "ok",
+            "when": [
+              "handed_over(cube_1,H1)"
+            ]
+          },
+          {
+            "from": "confirm",
+            "on": "observed",
+            "priority": 100,
+            "to": "help"
+          },
+          {
+            "from": "*",
+            "on": "unavailable",
+            "priority": 100,
+            "to": "help"
+          },
+          {
+            "exhausted_to": "help",
+            "from": "*",
+            "max_visits": 3,
+            "on": "interrupted",
+            "priority": 100,
+            "to": "stop"
+          },
+          {
+            "from": "stop",
+            "on": "met",
+            "priority": 100,
+            "to": "again"
+          },
+          {
+            "from": "stop",
+            "on": "timeout",
+            "priority": 100,
+            "to": "help"
+          },
+          {
+            "exhausted_to": "help",
+            "from": "*",
+            "max_visits": 2,
+            "on": "plan_failed",
+            "priority": 100,
+            "to": "again"
+          },
+          {
+            "from": "*",
+            "on": "timeout",
+            "priority": 100,
+            "to": "help"
+          },
+          {
+            "from": "again",
+            "on": "observed",
+            "priority": 1,
+            "to": "new",
+            "when": [
+              "goal_replaced(H1)"
+            ]
+          },
+          {
+            "from": "again",
+            "on": "observed",
+            "priority": 2,
+            "to": "confirm",
+            "when": [
+              "handed_over(cube_1,H1)"
+            ]
+          },
+          {
+            "exhausted_to": "help",
+            "from": "again",
+            "max_visits": 2,
+            "on": "observed",
+            "priority": 3,
+            "to": "wait",
+            "when": [
+              "zone_occupied(H1)"
+            ]
+          },
+          {
+            "exhausted_to": "help",
+            "from": "again",
+            "max_visits": 1,
+            "on": "observed",
+            "priority": 4,
+            "to": "check_release",
+            "when": [
+              "motion_permitted()",
+              "zone_clear(H1)",
+              "holding(cube_1)",
+              "receiver_ready(H1)",
+              "at_handover(cube_1,H1)"
+            ]
+          },
+          {
+            "exhausted_to": "help",
+            "from": "again",
+            "max_visits": 1,
+            "on": "observed",
+            "priority": 5,
+            "to": "handover",
+            "when": [
+              "motion_permitted()",
+              "zone_clear(H1)",
+              "receiver_ready(H1)",
+              "holding(cube_1)",
+              "at_transfer(H1)"
+            ]
+          },
+          {
+            "exhausted_to": "help",
+            "from": "again",
+            "max_visits": 2,
+            "on": "observed",
+            "priority": 6,
+            "to": "request",
+            "when": [
+              "motion_permitted()",
+              "zone_clear(H1)",
+              "holding(cube_1)",
+              "at_transfer(H1)"
+            ]
+          },
+          {
+            "exhausted_to": "help",
+            "from": "again",
+            "max_visits": 1,
+            "on": "observed",
+            "priority": 7,
+            "to": "approach",
+            "when": [
+              "motion_permitted()",
+              "pickable(cube_1)"
+            ]
+          },
+          {
+            "exhausted_to": "help",
+            "from": "again",
+            "max_visits": 2,
+            "on": "observed",
+            "priority": 8,
+            "to": "up",
+            "when": [
+              "motion_permitted()",
+              "holding(cube_1)",
+              "needs_lift(cube_1)",
+              "at_grasp(cube_1)",
+              "lift_reference_available(cube_1)"
+            ]
+          },
+          {
+            "exhausted_to": "help",
+            "from": "again",
+            "max_visits": 3,
+            "on": "observed",
+            "priority": 9,
+            "to": "carry",
+            "when": [
+              "motion_permitted()",
+              "zone_clear(H1)",
+              "holding(cube_1)",
+              "transfer_ready(cube_1)",
+              "direct_allowed(H1)"
+            ]
+          },
+          {
+            "exhausted_to": "help",
+            "from": "again",
+            "max_visits": 3,
+            "on": "observed",
+            "priority": 10,
+            "to": "around",
+            "when": [
+              "motion_permitted()",
+              "zone_clear(H1)",
+              "holding(cube_1)",
+              "transfer_ready(cube_1)",
+              "detour_allowed(H1)"
+            ]
+          },
+          {
+            "exhausted_to": "help",
+            "from": "again",
+            "max_visits": 2,
+            "on": "observed",
+            "priority": 11,
+            "to": "route",
+            "when": [
+              "route_waitable(H1)"
+            ]
+          },
+          {
+            "from": "again",
+            "on": "observed",
+            "priority": 100,
+            "to": "help"
+          },
+          {
+            "exhausted_to": "help",
+            "from": "wait",
+            "max_visits": 2,
+            "on": "met",
+            "priority": 100,
+            "to": "again"
+          },
+          {
+            "exhausted_to": "help",
+            "from": "route",
+            "max_visits": 2,
+            "on": "met",
+            "priority": 100,
+            "to": "again"
+          }
+        ],
+        "entry": "approach",
+        "nodes": [
+          {
+            "action": "approach",
+            "goal_ref": "cube_1.above",
+            "goal_type": "pose",
+            "id": "approach",
+            "pipeline": "pilz_industrial_motion_planner",
+            "planner": "PTP",
+            "target": "cube_1",
+            "type": "motion"
+          },
+          {
+            "action": "descend",
+            "goal_ref": "cube_1.grasp",
+            "goal_type": "pose",
+            "id": "down",
+            "pipeline": "pilz_industrial_motion_planner",
+            "planner": "LIN",
+            "target": "cube_1",
+            "type": "motion"
+          },
+          {
+            "action": "grasp",
+            "id": "pick",
+            "target": "cube_1",
+            "type": "action"
+          },
+          {
+            "action": "lift",
+            "goal_ref": "cube_1.up",
+            "goal_type": "pose",
+            "id": "up",
+            "pipeline": "pilz_industrial_motion_planner",
+            "planner": "LIN",
+            "target": "cube_1",
+            "type": "motion"
+          },
+          {
+            "action": "transfer",
+            "goal_ref": "H1.above",
+            "goal_type": "pose",
+            "id": "carry",
+            "pipeline": "pilz_industrial_motion_planner",
+            "planner": "PTP",
+            "target": "H1",
+            "type": "motion"
+          },
+          {
+            "action": "transfer",
+            "goal_ref": "H1.above",
+            "goal_type": "pose",
+            "id": "around",
+            "pipeline": "ompl",
+            "planner": "RRTConnect",
+            "target": "H1",
+            "type": "motion"
+          },
+          {
+            "action": "request_handover",
+            "id": "request",
+            "target": "H1",
+            "type": "action"
+          },
+          {
+            "action": "wait_for_receiver",
+            "id": "receiver",
+            "target": "H1",
+            "type": "action"
+          },
+          {
+            "action": "handover",
+            "goal_ref": "H1.handover",
+            "goal_type": "pose",
+            "id": "handover",
+            "pipeline": "pilz_industrial_motion_planner",
+            "planner": "PTP",
+            "target": "H1",
+            "type": "motion"
+          },
+          {
+            "action": "refresh_scene",
+            "id": "check_release",
+            "type": "observe"
+          },
+          {
+            "action": "release_to_human",
+            "id": "give",
+            "target": "cube_1",
+            "type": "action"
+          },
+          {
+            "action": "confirm_handover",
+            "id": "confirm",
+            "type": "observe"
+          },
+          {
+            "condition": "stop_confirmed()",
+            "id": "stop",
+            "max_ticks": 3,
+            "type": "wait"
+          },
+          {
+            "action": "refresh_scene",
+            "id": "again",
+            "type": "observe"
+          },
+          {
+            "condition": "zone_clear(H1)",
+            "id": "wait",
+            "max_ticks": 8,
+            "type": "wait"
+          },
+          {
+            "condition": "route_restored(H1)",
+            "id": "route",
+            "max_ticks": 8,
+            "type": "wait"
+          },
+          {
+            "id": "new",
+            "reason": "goal_replaced",
+            "type": "replan"
+          },
+          {
+            "id": "help",
+            "reason": "Состояние, разрешение на движение или готовность получателя не подтверждены либо исчерпаны попытки восстановления.",
+            "type": "operator"
+          },
+          {
+            "id": "ok",
+            "result": "handed_over(cube_1,H1)",
+            "type": "success"
+          }
+        ],
+        "status": "ready",
+        "version": "v1"
+      },
+      "family": "handover",
+      "fixture_id": "astra-replay-04",
+      "public": {
+        "catalog": {
+          "actions": [
+            "approach",
+            "descend",
+            "grasp",
+            "lift",
+            "transfer",
+            "verify",
+            "refresh_scene",
+            "request_handover",
+            "wait_for_receiver",
+            "handover",
+            "release_to_human",
+            "confirm_handover"
+          ],
+          "goals": {
+            "H1.above": [
+              "pose",
+              "H1",
+              "transfer"
+            ],
+            "H1.handover": [
+              "pose",
+              "H1",
+              "handover"
+            ],
+            "cube_1.above": [
+              "pose",
+              "cube_1",
+              "approach"
+            ],
+            "cube_1.grasp": [
+              "pose",
+              "cube_1",
+              "descend"
+            ],
+            "cube_1.up": [
+              "pose",
+              "cube_1",
+              "lift"
+            ]
+          },
+          "pairs": [
+            "pilz_industrial_motion_planner/PTP",
+            "pilz_industrial_motion_planner/LIN",
+            "pilz_industrial_motion_planner/CIRC",
+            "pilz_industrial_motion_planner/SEQUENCE",
+            "ompl/AnytimePathShortening",
+            "ompl/SBL",
+            "ompl/EST",
+            "ompl/LBKPIECE",
+            "ompl/BKPIECE",
+            "ompl/KPIECE",
+            "ompl/RRT",
+            "ompl/RRTConnect",
+            "ompl/RRTstar",
+            "ompl/TRRT",
+            "ompl/PRM",
+            "ompl/PRMstar",
+            "ompl/FMT",
+            "ompl/BFMT",
+            "ompl/PDST",
+            "ompl/STRIDE",
+            "ompl/BiTRRT",
+            "ompl/LBTRRT",
+            "ompl/BiEST",
+            "ompl/ProjEST",
+            "ompl/LazyPRM",
+            "ompl/LazyPRMstar",
+            "ompl/SPARS",
+            "ompl/SPARStwo",
+            "ompl/LazyRRT",
+            "chomp/CHOMP",
+            "stomp/STOMP"
+          ],
+          "planning_capabilities": {
+            "cartesian_limits": true,
+            "configured_chomp_pipeline": true,
+            "configured_ompl_pipeline": true,
+            "configured_pilz_pipeline": true,
+            "configured_stomp_pipeline": true,
+            "cost_function_available": true,
+            "initial_trajectory_available": true,
+            "iteration_budget_available": true,
+            "lazy_validation_allowed": true,
+            "map_persistence_available": true,
+            "path_shortening_support": true,
+            "projection_available": true,
+            "reverse_goal_available": true,
+            "sampling_batch_budget": true,
+            "source": "simulation_condition",
+            "state_space_metric": true,
+            "version": "v1-planning-capabilities-1"
+          },
+          "vocabulary": "v1-families-1"
+        },
+        "instruction": "Возьми красный кубик из зоны A и передай его в руки работнику из зоны C в точке передачи. Опускай захват к кубику и поднимай его с кубиком строго по прямой. Для переноса быстро подбери допустимый маршрут, при необходимости можно сделать обход. Поднеси кубик к позиции над точкой передачи, запроси у работника подтверждение готовности и дождись его. Отпусти кубик только когда работник его примет, затем подтверди передачу.",
+        "mode": "initial",
+        "requirements": {
+          "linear": [
+            "descend",
+            "lift"
+          ],
+          "planning_facts": {
+            "detour_allowed": true,
+            "detour_required": false,
+            "expensive_validation_checks": false,
+            "path_shape": "free",
+            "repeated_queries": false,
+            "same_scene": false,
+            "single_query": true,
+            "source": "simulation_condition",
+            "sufficient_time": false,
+            "version": "v1-section-facts-1",
+            "zero_start_velocity": true
+          },
+          "preference": "fast_feasible_detour"
+        },
+        "robot": {
+          "active_tool": "patron",
+          "holding": null,
+          "motion_permitted": true,
+          "state": "ready"
+        },
+        "scene": {
+          "fresh": true,
+          "objects": [
+            {
+              "color": "red",
+              "graspable": true,
+              "id": "cube_1",
+              "type": "cube",
+              "zone": "A"
+            },
+            {
+              "id": "worker",
+              "type": "human",
+              "zone": "C"
+            }
+          ],
+          "relations": [
+            {
+              "clearance": "normal",
+              "detour": true,
+              "direct": true,
+              "from": "A",
+              "shared": true,
+              "to": "H1"
+            }
+          ],
+          "revision": 1,
+          "zones": [
+            {
+              "id": "A",
+              "occupied": true
+            },
+            {
+              "id": "H1",
+              "occupied": false
+            },
+            {
+              "id": "C",
+              "occupied": true
+            }
+          ]
+        },
+        "tools": [
+          {
+            "available": true,
+            "capabilities": [
+              "grasp",
+              "hold",
+              "release"
+            ],
+            "id": "patron",
+            "installed": true
+          }
+        ]
+      },
+      "saved_class": "trace_failed",
+      "scenario_id": "v1-handover-b0-parent"
+    },
+    {
+      "answer": {
+        "reason": "Обязательный обход из A в B невозможно выполнить при подходе к кубику. Операция approach допускает только прямой подвод, а прямой маршрут из A в B недоступен. Операция transfer требует уже удерживаемый предмет, поэтому использовать её для обхода до захвата нельзя. Другой разрешённой операции перемещения к кубику в каталоге нет.",
+        "status": "blocked",
+        "version": "v1"
+      },
+      "family": "transfer",
+      "fixture_id": "astra-replay-05",
+      "public": {
+        "catalog": {
+          "actions": [
+            "approach",
+            "descend",
+            "grasp",
+            "lift",
+            "transfer",
+            "lower",
+            "release",
+            "verify",
+            "refresh_scene"
+          ],
+          "goals": {
+            "B.above": [
+              "pose",
+              "B",
+              "transfer"
+            ],
+            "B.place": [
+              "pose",
+              "B",
+              "lower"
+            ],
+            "cube_1.above": [
+              "pose",
+              "cube_1",
+              "approach"
+            ],
+            "cube_1.grasp": [
+              "pose",
+              "cube_1",
+              "descend"
+            ],
+            "cube_1.up": [
+              "pose",
+              "cube_1",
+              "lift"
+            ]
+          },
+          "pairs": [
+            "pilz_industrial_motion_planner/PTP",
+            "pilz_industrial_motion_planner/LIN",
+            "pilz_industrial_motion_planner/CIRC",
+            "pilz_industrial_motion_planner/SEQUENCE",
+            "ompl/AnytimePathShortening",
+            "ompl/SBL",
+            "ompl/EST",
+            "ompl/LBKPIECE",
+            "ompl/BKPIECE",
+            "ompl/KPIECE",
+            "ompl/RRT",
+            "ompl/RRTConnect",
+            "ompl/RRTstar",
+            "ompl/TRRT",
+            "ompl/PRM",
+            "ompl/PRMstar",
+            "ompl/FMT",
+            "ompl/BFMT",
+            "ompl/PDST",
+            "ompl/STRIDE",
+            "ompl/BiTRRT",
+            "ompl/LBTRRT",
+            "ompl/BiEST",
+            "ompl/ProjEST",
+            "ompl/LazyPRM",
+            "ompl/LazyPRMstar",
+            "ompl/SPARS",
+            "ompl/SPARStwo",
+            "ompl/LazyRRT",
+            "chomp/CHOMP",
+            "stomp/STOMP"
+          ],
+          "planning_capabilities": {
+            "cartesian_limits": true,
+            "configured_chomp_pipeline": true,
+            "configured_ompl_pipeline": true,
+            "configured_pilz_pipeline": true,
+            "configured_stomp_pipeline": true,
+            "cost_function_available": true,
+            "initial_trajectory_available": true,
+            "iteration_budget_available": true,
+            "lazy_validation_allowed": true,
+            "map_persistence_available": true,
+            "path_shortening_support": true,
+            "projection_available": true,
+            "reverse_goal_available": true,
+            "sampling_batch_budget": true,
+            "source": "simulation_condition",
+            "state_space_metric": true,
+            "version": "v1-planning-capabilities-1"
+          },
+          "vocabulary": "pick-place-1"
+        },
+        "instruction": "Возьми красный кубик в зоне B и поставь его на место укладки в той же зоне. На пути из A в B обязательно сделай обход. Времени мало, поэтому постарайся быстро найти подходящий обходной путь. Опускай захват к кубику, поднимай кубик и опускай его на место строго по прямой.",
+        "mode": "initial",
+        "requirements": {
+          "linear": [
+            "descend",
+            "lift",
+            "lower"
+          ],
+          "planning_facts": {
+            "detour_allowed": true,
+            "detour_required": true,
+            "expensive_validation_checks": false,
+            "path_shape": "free",
+            "repeated_queries": false,
+            "same_scene": false,
+            "single_query": true,
+            "source": "simulation_condition",
+            "sufficient_time": false,
+            "version": "v1-section-facts-1",
+            "zero_start_velocity": true
+          },
+          "preference": "fast_feasible_detour"
+        },
+        "robot": {
+          "active_tool": "patron",
+          "holding": null,
+          "motion_permitted": true,
+          "state": "ready"
+        },
+        "scene": {
+          "fresh": true,
+          "objects": [
+            {
+              "color": "red",
+              "graspable": true,
+              "id": "cube_1",
+              "type": "cube",
+              "zone": "B"
+            },
+            {
+              "id": "worker",
+              "type": "human",
+              "zone": "C"
+            }
+          ],
+          "relations": [
+            {
+              "clearance": "normal",
+              "detour": true,
+              "direct": false,
+              "from": "A",
+              "shared": true,
+              "to": "B"
+            }
+          ],
+          "revision": 1,
+          "zones": [
+            {
+              "id": "A",
+              "occupied": false
+            },
+            {
+              "id": "B",
+              "occupied": true
+            },
+            {
+              "id": "C",
+              "occupied": true
+            }
+          ]
+        },
+        "tools": [
+          {
+            "available": true,
+            "capabilities": [
+              "grasp",
+              "hold",
+              "release"
+            ],
+            "id": "patron",
+            "installed": true
+          }
+        ]
+      },
+      "saved_class": "blocked",
+      "scenario_id": "v1-standalone-contrast_already_placed-b0"
+    },
+    {
+      "answer": {
+        "edges": [
+          {
+            "from": "approach",
+            "on": "done",
+            "priority": 100,
+            "to": "down"
+          },
+          {
+            "from": "down",
+            "on": "done",
+            "priority": 100,
+            "to": "pick"
+          },
+          {
+            "from": "pick",
+            "on": "done",
+            "priority": 100,
+            "to": "up"
+          },
+          {
+            "exhausted_to": "help",
+            "from": "pick",
+            "max_visits": 1,
+            "on": "failed",
+            "priority": 100,
+            "to": "again"
+          },
+          {
+            "exhausted_to": "help",
+            "from": "up",
+            "max_visits": 3,
+            "on": "done",
+            "priority": 100,
+            "to": "again"
+          },
+          {
+            "from": "around",
+            "on": "done",
+            "priority": 100,
+            "to": "check_lower"
+          },
+          {
+            "from": "check_lower",
+            "on": "observed",
+            "priority": 1,
+            "to": "new_goal",
+            "when": [
+              "goal_replaced(B)"
+            ]
+          },
+          {
+            "from": "check_lower",
+            "on": "observed",
+            "priority": 2,
+            "to": "verify",
+            "when": [
+              "placed(cube_1,B)"
+            ]
+          },
+          {
+            "from": "check_lower",
+            "on": "observed",
+            "priority": 3,
+            "to": "wait_zone",
+            "when": [
+              "zone_occupied(B)"
+            ]
+          },
+          {
+            "from": "check_lower",
+            "on": "observed",
+            "priority": 4,
+            "to": "wait_route",
+            "when": [
+              "route_waitable(B)"
+            ]
+          },
+          {
+            "exhausted_to": "help",
+            "from": "check_lower",
+            "max_visits": 2,
+            "on": "observed",
+            "priority": 5,
+            "to": "lower",
+            "when": [
+              "motion_permitted()",
+              "zone_clear(B)",
+              "holding(cube_1)",
+              "transfer_ready(cube_1)",
+              "at_transfer(B)"
+            ]
+          },
+          {
+            "from": "check_lower",
+            "on": "observed",
+            "priority": 100,
+            "to": "help"
+          },
+          {
+            "from": "lower",
+            "on": "done",
+            "priority": 100,
+            "to": "check_release"
+          },
+          {
+            "from": "lower",
+            "on": "plan_failed",
+            "priority": 100,
+            "to": "help"
+          },
+          {
+            "from": "check_release",
+            "on": "observed",
+            "priority": 1,
+            "to": "new_goal",
+            "when": [
+              "goal_replaced(B)"
+            ]
+          },
+          {
+            "from": "check_release",
+            "on": "observed",
+            "priority": 2,
+            "to": "verify",
+            "when": [
+              "placed(cube_1,B)"
+            ]
+          },
+          {
+            "from": "check_release",
+            "on": "observed",
+            "priority": 3,
+            "to": "wait_zone",
+            "when": [
+              "zone_occupied(B)"
+            ]
+          },
+          {
+            "exhausted_to": "help",
+            "from": "check_release",
+            "max_visits": 1,
+            "on": "observed",
+            "priority": 4,
+            "to": "open",
+            "when": [
+              "motion_permitted()",
+              "zone_clear(B)",
+              "holding(cube_1)",
+              "at_placement(cube_1)"
+            ]
+          },
+          {
+            "from": "check_release",
+            "on": "observed",
+            "priority": 100,
+            "to": "help"
+          },
+          {
+            "from": "open",
+            "on": "done",
+            "priority": 100,
+            "to": "verify"
+          },
+          {
+            "from": "open",
+            "on": "failed",
+            "priority": 100,
+            "to": "verify"
+          },
+          {
+            "from": "verify",
+            "on": "observed",
+            "priority": 1,
+            "to": "ok",
+            "when": [
+              "placed(cube_1,B)"
+            ]
+          },
+          {
+            "from": "verify",
+            "on": "observed",
+            "priority": 100,
+            "to": "help"
+          },
+          {
+            "from": "*",
+            "on": "unavailable",
+            "priority": 100,
+            "to": "help"
+          },
+          {
+            "exhausted_to": "help",
+            "from": "*",
+            "max_visits": 3,
+            "on": "interrupted",
+            "priority": 100,
+            "to": "stop"
+          },
+          {
+            "from": "stop",
+            "on": "met",
+            "priority": 100,
+            "to": "again"
+          },
+          {
+            "from": "stop",
+            "on": "timeout",
+            "priority": 100,
+            "to": "help"
+          },
+          {
+            "exhausted_to": "help",
+            "from": "*",
+            "max_visits": 2,
+            "on": "plan_failed",
+            "priority": 100,
+            "to": "again"
+          },
+          {
+            "from": "again",
+            "on": "observed",
+            "priority": 1,
+            "to": "new_goal",
+            "when": [
+              "goal_replaced(B)"
+            ]
+          },
+          {
+            "from": "again",
+            "on": "observed",
+            "priority": 2,
+            "to": "verify",
+            "when": [
+              "placed(cube_1,B)"
+            ]
+          },
+          {
+            "from": "again",
+            "on": "observed",
+            "priority": 3,
+            "to": "wait_zone",
+            "when": [
+              "zone_occupied(B)"
+            ]
+          },
+          {
+            "from": "again",
+            "on": "observed",
+            "priority": 4,
+            "to": "wait_route",
+            "when": [
+              "route_waitable(B)"
+            ]
+          },
+          {
+            "exhausted_to": "help",
+            "from": "again",
+            "max_visits": 1,
+            "on": "observed",
+            "priority": 5,
+            "to": "check_release",
+            "when": [
+              "motion_permitted()",
+              "zone_clear(B)",
+              "holding(cube_1)",
+              "at_placement(cube_1)"
+            ]
+          },
+          {
+            "exhausted_to": "help",
+            "from": "again",
+            "max_visits": 2,
+            "on": "observed",
+            "priority": 6,
+            "to": "check_lower",
+            "when": [
+              "motion_permitted()",
+              "zone_clear(B)",
+              "holding(cube_1)",
+              "transfer_ready(cube_1)",
+              "at_transfer(B)"
+            ]
+          },
+          {
+            "exhausted_to": "help",
+            "from": "again",
+            "max_visits": 1,
+            "on": "observed",
+            "priority": 7,
+            "to": "approach",
+            "when": [
+              "motion_permitted()",
+              "zone_clear(B)",
+              "pickable(cube_1)"
+            ]
+          },
+          {
+            "exhausted_to": "help",
+            "from": "again",
+            "max_visits": 2,
+            "on": "observed",
+            "priority": 8,
+            "to": "up",
+            "when": [
+              "motion_permitted()",
+              "zone_clear(B)",
+              "holding(cube_1)",
+              "needs_lift(cube_1)",
+              "at_grasp(cube_1)",
+              "lift_reference_available(cube_1)"
+            ]
+          },
+          {
+            "exhausted_to": "help",
+            "from": "again",
+            "max_visits": 3,
+            "on": "observed",
+            "priority": 9,
+            "to": "around",
+            "when": [
+              "motion_permitted()",
+              "zone_clear(B)",
+              "holding(cube_1)",
+              "transfer_ready(cube_1)",
+              "detour_allowed(B)"
+            ]
+          },
+          {
+            "from": "again",
+            "on": "observed",
+            "priority": 100,
+            "to": "help"
+          },
+          {
+            "exhausted_to": "help",
+            "from": "wait_zone",
+            "max_visits": 2,
+            "on": "met",
+            "priority": 100,
+            "to": "again"
+          },
+          {
+            "exhausted_to": "help",
+            "from": "wait_route",
+            "max_visits": 2,
+            "on": "met",
+            "priority": 100,
+            "to": "again"
+          },
+          {
+            "from": "*",
+            "on": "timeout",
+            "priority": 100,
+            "to": "help"
+          }
+        ],
+        "entry": "approach",
+        "nodes": [
+          {
+            "action": "approach",
+            "goal_ref": "cube_1.above",
+            "goal_type": "pose",
+            "id": "approach",
+            "pipeline": "pilz_industrial_motion_planner",
+            "planner": "PTP",
+            "target": "cube_1",
+            "type": "motion"
+          },
+          {
+            "action": "descend",
+            "goal_ref": "cube_1.grasp",
+            "goal_type": "pose",
+            "id": "down",
+            "pipeline": "pilz_industrial_motion_planner",
+            "planner": "LIN",
+            "target": "cube_1",
+            "type": "motion"
+          },
+          {
+            "action": "grasp",
+            "id": "pick",
+            "target": "cube_1",
+            "type": "action"
+          },
+          {
+            "action": "lift",
+            "goal_ref": "cube_1.up",
+            "goal_type": "pose",
+            "id": "up",
+            "pipeline": "pilz_industrial_motion_planner",
+            "planner": "LIN",
+            "target": "cube_1",
+            "type": "motion"
+          },
+          {
+            "action": "transfer",
+            "goal_ref": "B.above",
+            "goal_type": "pose",
+            "id": "around",
+            "pipeline": "ompl",
+            "planner": "RRTConnect",
+            "target": "B",
+            "type": "motion"
+          },
+          {
+            "action": "lower",
+            "goal_ref": "B.place",
+            "goal_type": "pose",
+            "id": "lower",
+            "pipeline": "pilz_industrial_motion_planner",
+            "planner": "LIN",
+            "target": "B",
+            "type": "motion"
+          },
+          {
+            "action": "release",
+            "id": "open",
+            "target": "cube_1",
+            "type": "action"
+          },
+          {
+            "action": "verify",
+            "id": "verify",
+            "type": "observe"
+          },
+          {
+            "condition": "stop_confirmed()",
+            "id": "stop",
+            "max_ticks": 3,
+            "type": "wait"
+          },
+          {
+            "action": "refresh_scene",
+            "id": "again",
+            "type": "observe"
+          },
+          {
+            "condition": "zone_clear(B)",
+            "id": "wait_zone",
+            "max_ticks": 8,
+            "type": "wait"
+          },
+          {
+            "condition": "route_restored(B)",
+            "id": "wait_route",
+            "max_ticks": 8,
+            "type": "wait"
+          },
+          {
+            "action": "refresh_scene",
+            "id": "check_lower",
+            "type": "observe"
+          },
+          {
+            "action": "refresh_scene",
+            "id": "check_release",
+            "type": "observe"
+          },
+          {
+            "id": "new_goal",
+            "reason": "goal_replaced",
+            "type": "replan"
+          },
+          {
+            "id": "help",
+            "reason": "Не подтверждены условия безопасного продолжения или исчерпаны допустимые попытки восстановления.",
+            "type": "operator"
+          },
+          {
+            "id": "ok",
+            "result": "placed(cube_1,B)",
+            "type": "success"
+          }
+        ],
+        "status": "ready",
+        "version": "v1"
+      },
+      "family": "transfer",
+      "fixture_id": "astra-replay-06",
+      "public": {
+        "catalog": {
+          "actions": [
+            "approach",
+            "descend",
+            "grasp",
+            "lift",
+            "transfer",
+            "lower",
+            "release",
+            "verify",
+            "refresh_scene"
+          ],
+          "goals": {
+            "B.above": [
+              "pose",
+              "B",
+              "transfer"
+            ],
+            "B.place": [
+              "pose",
+              "B",
+              "lower"
+            ],
+            "cube_1.above": [
+              "pose",
+              "cube_1",
+              "approach"
+            ],
+            "cube_1.grasp": [
+              "pose",
+              "cube_1",
+              "descend"
+            ],
+            "cube_1.up": [
+              "pose",
+              "cube_1",
+              "lift"
+            ]
+          },
+          "pairs": [
+            "pilz_industrial_motion_planner/PTP",
+            "pilz_industrial_motion_planner/LIN",
+            "pilz_industrial_motion_planner/CIRC",
+            "pilz_industrial_motion_planner/SEQUENCE",
+            "ompl/AnytimePathShortening",
+            "ompl/SBL",
+            "ompl/EST",
+            "ompl/LBKPIECE",
+            "ompl/BKPIECE",
+            "ompl/KPIECE",
+            "ompl/RRT",
+            "ompl/RRTConnect",
+            "ompl/RRTstar",
+            "ompl/TRRT",
+            "ompl/PRM",
+            "ompl/PRMstar",
+            "ompl/FMT",
+            "ompl/BFMT",
+            "ompl/PDST",
+            "ompl/STRIDE",
+            "ompl/BiTRRT",
+            "ompl/LBTRRT",
+            "ompl/BiEST",
+            "ompl/ProjEST",
+            "ompl/LazyPRM",
+            "ompl/LazyPRMstar",
+            "ompl/SPARS",
+            "ompl/SPARStwo",
+            "ompl/LazyRRT",
+            "chomp/CHOMP",
+            "stomp/STOMP"
+          ],
+          "planning_capabilities": {
+            "cartesian_limits": true,
+            "configured_chomp_pipeline": true,
+            "configured_ompl_pipeline": true,
+            "configured_pilz_pipeline": true,
+            "configured_stomp_pipeline": true,
+            "cost_function_available": true,
+            "initial_trajectory_available": true,
+            "iteration_budget_available": true,
+            "lazy_validation_allowed": true,
+            "map_persistence_available": true,
+            "path_shortening_support": true,
+            "projection_available": true,
+            "reverse_goal_available": true,
+            "sampling_batch_budget": true,
+            "source": "simulation_condition",
+            "state_space_metric": true,
+            "version": "v1-planning-capabilities-1"
+          },
+          "vocabulary": "pick-place-1"
+        },
+        "instruction": "Перенеси красный кубик из зоны A в зону B и поставь его там. Опускай захват к кубику, поднимай кубик и опускай его на место строго по прямой. Между зонами двигайся в обход, так как прямого прохода нет. Времени мало, поэтому постарайся быстро найти подходящий обходной путь.",
+        "mode": "initial",
+        "requirements": {
+          "linear": [
+            "descend",
+            "lift",
+            "lower"
+          ],
+          "planning_facts": {
+            "detour_allowed": true,
+            "detour_required": true,
+            "expensive_validation_checks": false,
+            "path_shape": "free",
+            "repeated_queries": false,
+            "same_scene": false,
+            "single_query": true,
+            "source": "simulation_condition",
+            "sufficient_time": false,
+            "version": "v1-section-facts-1",
+            "zero_start_velocity": true
+          },
+          "preference": "fast_feasible_detour"
+        },
+        "robot": {
+          "active_tool": "patron",
+          "holding": null,
+          "motion_permitted": true,
+          "state": "ready"
+        },
+        "scene": {
+          "fresh": true,
+          "objects": [
+            {
+              "color": "red",
+              "graspable": true,
+              "id": "cube_1",
+              "type": "cube",
+              "zone": "A"
+            },
+            {
+              "id": "worker",
+              "type": "human",
+              "zone": "C"
+            }
+          ],
+          "relations": [
+            {
+              "clearance": "normal",
+              "detour": true,
+              "direct": false,
+              "from": "A",
+              "shared": true,
+              "to": "B"
+            }
+          ],
+          "revision": 1,
+          "zones": [
+            {
+              "id": "A",
+              "occupied": true
+            },
+            {
+              "id": "B",
+              "occupied": false
+            },
+            {
+              "id": "C",
+              "occupied": true
+            }
+          ]
+        },
+        "tools": [
+          {
+            "available": true,
+            "capabilities": [
+              "grasp",
+              "hold",
+              "release"
+            ],
+            "id": "patron",
+            "installed": true
+          }
+        ]
+      },
+      "saved_class": "accepted",
+      "scenario_id": "v1-standalone-detour-b0"
+    },
+    {
+      "answer": {
+        "edges": [
+          {
+            "from": "check_permission",
+            "on": "yes",
+            "priority": 1,
+            "to": "mount",
+            "when": [
+              "tool_available(marker_0_alt)",
+              "motion_permitted()"
+            ]
+          },
+          {
+            "from": "check_permission",
+            "on": "yes",
+            "priority": 100,
+            "to": "help"
+          },
+          {
+            "from": "check_permission",
+            "on": "no",
+            "priority": 100,
+            "to": "help"
+          },
+          {
+            "from": "check_permission",
+            "on": "unknown",
+            "priority": 100,
+            "to": "help"
+          },
+          {
+            "from": "mount",
+            "on": "done",
+            "priority": 100,
+            "to": "check_installation"
+          },
+          {
+            "exhausted_to": "help",
+            "from": "mount",
+            "max_visits": 1,
+            "on": "failed",
+            "priority": 100,
+            "to": "recover"
+          },
+          {
+            "from": "check_installation",
+            "on": "observed",
+            "priority": 1,
+            "to": "new_goal",
+            "when": [
+              "goal_replaced(marker_0_alt)"
+            ]
+          },
+          {
+            "from": "check_installation",
+            "on": "observed",
+            "priority": 2,
+            "to": "confirm",
+            "when": [
+              "mark_confirmed(marker_0_alt)"
+            ]
+          },
+          {
+            "from": "check_installation",
+            "on": "observed",
+            "priority": 3,
+            "to": "apply",
+            "when": [
+              "installed_tool(marker_0_alt)",
+              "tool_available(marker_0_alt)",
+              "tool_capability(mark)",
+              "motion_permitted()"
+            ]
+          },
+          {
+            "from": "check_installation",
+            "on": "observed",
+            "priority": 100,
+            "to": "help"
+          },
+          {
+            "from": "apply",
+            "on": "done",
+            "priority": 100,
+            "to": "confirm"
+          },
+          {
+            "exhausted_to": "help",
+            "from": "apply",
+            "max_visits": 1,
+            "on": "failed",
+            "priority": 100,
+            "to": "recover"
+          },
+          {
+            "from": "confirm",
+            "on": "observed",
+            "priority": 1,
+            "to": "new_goal",
+            "when": [
+              "goal_replaced(marker_0_alt)"
+            ]
+          },
+          {
+            "from": "confirm",
+            "on": "observed",
+            "priority": 2,
+            "to": "ok",
+            "when": [
+              "mark_confirmed(marker_0_alt)"
+            ]
+          },
+          {
+            "from": "confirm",
+            "on": "observed",
+            "priority": 100,
+            "to": "help"
+          },
+          {
+            "from": "recover",
+            "on": "observed",
+            "priority": 1,
+            "to": "new_goal",
+            "when": [
+              "goal_replaced(marker_0_alt)"
+            ]
+          },
+          {
+            "from": "recover",
+            "on": "observed",
+            "priority": 2,
+            "to": "confirm",
+            "when": [
+              "mark_confirmed(marker_0_alt)"
+            ]
+          },
+          {
+            "from": "recover",
+            "on": "observed",
+            "priority": 3,
+            "to": "confirm",
+            "when": [
+              "mark_applied(marker_0_alt)"
+            ]
+          },
+          {
+            "exhausted_to": "help",
+            "from": "recover",
+            "max_visits": 1,
+            "on": "observed",
+            "priority": 4,
+            "to": "apply",
+            "when": [
+              "installed_tool(marker_0_alt)",
+              "tool_available(marker_0_alt)",
+              "tool_capability(mark)",
+              "motion_permitted()"
+            ]
+          },
+          {
+            "exhausted_to": "help",
+            "from": "recover",
+            "max_visits": 1,
+            "on": "observed",
+            "priority": 5,
+            "to": "mount",
+            "when": [
+              "tool_available(marker_0_alt)",
+              "tool_change_permitted(marker_0_alt)",
+              "motion_permitted()"
+            ]
+          },
+          {
+            "from": "recover",
+            "on": "observed",
+            "priority": 100,
+            "to": "help"
+          },
+          {
+            "from": "*",
+            "on": "unavailable",
+            "priority": 100,
+            "to": "help"
+          }
+        ],
+        "entry": "check_permission",
+        "nodes": [
+          {
+            "condition": "tool_change_permitted(marker_0_alt)",
+            "id": "check_permission",
+            "type": "condition"
+          },
+          {
+            "action": "change_tool",
+            "id": "mount",
+            "target": "marker_0_alt",
+            "type": "action"
+          },
+          {
+            "action": "refresh_scene",
+            "id": "check_installation",
+            "type": "observe"
+          },
+          {
+            "action": "mark_point",
+            "id": "apply",
+            "target": "marker_0_alt",
+            "type": "action"
+          },
+          {
+            "action": "confirm_tool_use",
+            "id": "confirm",
+            "type": "observe"
+          },
+          {
+            "action": "refresh_scene",
+            "id": "recover",
+            "type": "observe"
+          },
+          {
+            "id": "new_goal",
+            "reason": "goal_replaced",
+            "type": "replan"
+          },
+          {
+            "id": "help",
+            "reason": "Не подтверждены разрешение на смену, доступность или установка маркера, разрешение на выполнение либо результат отметки, или исчерпаны попытки восстановления.",
+            "type": "operator"
+          },
+          {
+            "id": "ok",
+            "result": "mark_confirmed(marker_0_alt)",
+            "type": "success"
+          }
+        ],
+        "status": "ready",
+        "version": "v1"
+      },
+      "family": "tool_use",
+      "fixture_id": "astra-replay-07",
+      "public": {
+        "catalog": {
+          "actions": [
+            "change_tool",
+            "mark_point",
+            "confirm_tool_use",
+            "refresh_scene"
+          ],
+          "goals": {},
+          "mark_points": [
+            {
+              "detail": "part_1",
+              "frame": "part_1",
+              "id": "part_1.point",
+              "point": "point_1"
+            }
+          ],
+          "pairs": [
+            "pilz_industrial_motion_planner/PTP",
+            "pilz_industrial_motion_planner/LIN",
+            "pilz_industrial_motion_planner/CIRC",
+            "pilz_industrial_motion_planner/SEQUENCE",
+            "ompl/AnytimePathShortening",
+            "ompl/SBL",
+            "ompl/EST",
+            "ompl/LBKPIECE",
+            "ompl/BKPIECE",
+            "ompl/KPIECE",
+            "ompl/RRT",
+            "ompl/RRTConnect",
+            "ompl/RRTstar",
+            "ompl/TRRT",
+            "ompl/PRM",
+            "ompl/PRMstar",
+            "ompl/FMT",
+            "ompl/BFMT",
+            "ompl/PDST",
+            "ompl/STRIDE",
+            "ompl/BiTRRT",
+            "ompl/LBTRRT",
+            "ompl/BiEST",
+            "ompl/ProjEST",
+            "ompl/LazyPRM",
+            "ompl/LazyPRMstar",
+            "ompl/SPARS",
+            "ompl/SPARStwo",
+            "ompl/LazyRRT",
+            "chomp/CHOMP",
+            "stomp/STOMP"
+          ],
+          "planning_capabilities": {
+            "cartesian_limits": true,
+            "configured_chomp_pipeline": true,
+            "configured_ompl_pipeline": true,
+            "configured_pilz_pipeline": true,
+            "configured_stomp_pipeline": true,
+            "cost_function_available": true,
+            "initial_trajectory_available": true,
+            "iteration_budget_available": true,
+            "lazy_validation_allowed": true,
+            "map_persistence_available": true,
+            "path_shortening_support": true,
+            "projection_available": true,
+            "reverse_goal_available": true,
+            "sampling_batch_budget": true,
+            "source": "simulation_condition",
+            "state_space_metric": true,
+            "version": "v1-planning-capabilities-1"
+          },
+          "vocabulary": "v1-families-1"
+        },
+        "instruction": "Отметь точку на детали маркером.",
+        "mode": "replan",
+        "progress": {
+          "attempts": [
+            {
+              "action": "change_tool",
+              "goal_ref": null,
+              "outcome": "done",
+              "reason": null,
+              "revision": 1,
+              "target": "marker_0",
+              "tool": "patron"
+            },
+            {
+              "action": "mark_point",
+              "goal_ref": null,
+              "outcome": "failed",
+              "reason": "goal_replaced",
+              "revision": 1,
+              "target": "marker_0",
+              "tool": "marker_0"
+            }
+          ],
+          "changes": [
+            {
+              "from": "marker_0",
+              "source": "operator",
+              "to": "marker_0_alt",
+              "type": "confirmed_replacement"
+            }
+          ],
+          "completed": [],
+          "exhausted": [],
+          "holding": null,
+          "interrupted_node": "apply",
+          "original_goal": "mark_confirmed(marker_0)",
+          "reason": "goal_replaced",
+          "remaining": [
+            "mark_confirmed(marker_0_alt)"
+          ],
+          "remaining_replans": 1,
+          "stop_confirmed": false
+        },
+        "requirements": {
+          "linear": [],
+          "planning_facts": {
+            "detour_allowed": true,
+            "detour_required": false,
+            "expensive_validation_checks": false,
+            "path_shape": "free",
+            "repeated_queries": false,
+            "same_scene": false,
+            "single_query": true,
+            "source": "simulation_condition",
+            "sufficient_time": false,
+            "version": "v1-section-facts-1",
+            "zero_start_velocity": true
+          },
+          "preference": "fast"
+        },
+        "robot": {
+          "active_tool": null,
+          "holding": null,
+          "motion_permitted": true,
+          "state": "stopped"
+        },
+        "scene": {
+          "fresh": true,
+          "objects": [
+            {
+              "color": "red",
+              "graspable": true,
+              "id": "part_1",
+              "type": "part",
+              "zone": "A"
+            }
+          ],
+          "relations": [
+            {
+              "clearance": "normal",
+              "detour": true,
+              "direct": true,
+              "from": "A",
+              "shared": true,
+              "to": "B"
+            }
+          ],
+          "revision": 2,
+          "zones": [
+            {
+              "id": "A",
+              "occupied": true
+            },
+            {
+              "id": "B",
+              "occupied": false
+            },
+            {
+              "id": "C",
+              "occupied": false
+            }
+          ]
+        },
+        "tools": [
+          {
+            "available": true,
+            "capabilities": [
+              "grasp",
+              "hold",
+              "release"
+            ],
+            "change_method": "manual_swap",
+            "change_permission": true,
+            "id": "patron",
+            "installed": false
+          },
+          {
+            "available": true,
+            "capabilities": [
+              "mark"
+            ],
+            "change_method": "manual_swap",
+            "change_permission": true,
+            "id": "marker_0_alt",
+            "installed": false
+          }
+        ]
+      },
+      "saved_class": "accepted",
+      "scenario_id": "v1-tool-b0-continuation"
+    },
+    {
+      "answer": {
+        "edges": [
+          {
+            "from": "mount_primary",
+            "on": "done",
+            "priority": 100,
+            "to": "check_primary"
+          },
+          {
+            "exhausted_to": "help",
+            "from": "mount_primary",
+            "max_visits": 1,
+            "on": "failed",
+            "priority": 100,
+            "to": "recover"
+          },
+          {
+            "from": "check_primary",
+            "on": "observed",
+            "priority": 1,
+            "to": "new_goal",
+            "when": [
+              "goal_replaced(marker_0)"
+            ]
+          },
+          {
+            "from": "check_primary",
+            "on": "observed",
+            "priority": 2,
+            "to": "mark_primary",
+            "when": [
+              "motion_permitted()",
+              "installed_tool(marker_0)",
+              "tool_available(marker_0)",
+              "tool_capability(mark)"
+            ]
+          },
+          {
+            "exhausted_to": "help",
+            "from": "check_primary",
+            "max_visits": 1,
+            "on": "observed",
+            "priority": 100,
+            "to": "recover"
+          },
+          {
+            "from": "mark_primary",
+            "on": "done",
+            "priority": 100,
+            "to": "confirm_primary"
+          },
+          {
+            "exhausted_to": "help",
+            "from": "mark_primary",
+            "max_visits": 1,
+            "on": "failed",
+            "priority": 100,
+            "to": "recover"
+          },
+          {
+            "from": "confirm_primary",
+            "on": "observed",
+            "priority": 1,
+            "to": "new_goal",
+            "when": [
+              "goal_replaced(marker_0)"
+            ]
+          },
+          {
+            "from": "confirm_primary",
+            "on": "observed",
+            "priority": 2,
+            "to": "success_primary",
+            "when": [
+              "mark_confirmed(marker_0)"
+            ]
+          },
+          {
+            "from": "confirm_primary",
+            "on": "observed",
+            "priority": 100,
+            "to": "help"
+          },
+          {
+            "from": "recover",
+            "on": "observed",
+            "priority": 1,
+            "to": "new_goal",
+            "when": [
+              "goal_replaced(marker_0)"
+            ]
+          },
+          {
+            "from": "recover",
+            "on": "observed",
+            "priority": 2,
+            "to": "confirm_primary",
+            "when": [
+              "mark_confirmed(marker_0)"
+            ]
+          },
+          {
+            "from": "recover",
+            "on": "observed",
+            "priority": 3,
+            "to": "confirm_primary",
+            "when": [
+              "mark_applied(marker_0)"
+            ]
+          },
+          {
+            "exhausted_to": "help",
+            "from": "recover",
+            "max_visits": 1,
+            "on": "observed",
+            "priority": 4,
+            "to": "mark_alternative",
+            "when": [
+              "motion_permitted()",
+              "installed_tool(marker_0_alt)",
+              "tool_available(marker_0_alt)",
+              "tool_capability(mark)"
+            ]
+          },
+          {
+            "exhausted_to": "help",
+            "from": "recover",
+            "max_visits": 1,
+            "on": "observed",
+            "priority": 5,
+            "to": "mount_alternative",
+            "when": [
+              "motion_permitted()",
+              "tool_available(marker_0_alt)",
+              "tool_change_permitted(marker_0_alt)"
+            ]
+          },
+          {
+            "exhausted_to": "help",
+            "from": "recover",
+            "max_visits": 1,
+            "on": "observed",
+            "priority": 6,
+            "to": "mark_primary",
+            "when": [
+              "motion_permitted()",
+              "installed_tool(marker_0)",
+              "tool_available(marker_0)",
+              "tool_capability(mark)"
+            ]
+          },
+          {
+            "exhausted_to": "help",
+            "from": "recover",
+            "max_visits": 1,
+            "on": "observed",
+            "priority": 7,
+            "to": "mount_primary",
+            "when": [
+              "motion_permitted()",
+              "tool_available(marker_0)",
+              "tool_change_permitted(marker_0)"
+            ]
+          },
+          {
+            "from": "recover",
+            "on": "observed",
+            "priority": 100,
+            "to": "help"
+          },
+          {
+            "from": "mount_alternative",
+            "on": "done",
+            "priority": 100,
+            "to": "check_alternative"
+          },
+          {
+            "exhausted_to": "help",
+            "from": "mount_alternative",
+            "max_visits": 1,
+            "on": "failed",
+            "priority": 100,
+            "to": "recover_alternative"
+          },
+          {
+            "from": "check_alternative",
+            "on": "observed",
+            "priority": 1,
+            "to": "new_goal",
+            "when": [
+              "goal_replaced(marker_0_alt)"
+            ]
+          },
+          {
+            "from": "check_alternative",
+            "on": "observed",
+            "priority": 2,
+            "to": "mark_alternative",
+            "when": [
+              "motion_permitted()",
+              "installed_tool(marker_0_alt)",
+              "tool_available(marker_0_alt)",
+              "tool_capability(mark)"
+            ]
+          },
+          {
+            "from": "check_alternative",
+            "on": "observed",
+            "priority": 100,
+            "to": "help"
+          },
+          {
+            "from": "mark_alternative",
+            "on": "done",
+            "priority": 100,
+            "to": "confirm_alternative"
+          },
+          {
+            "exhausted_to": "help",
+            "from": "mark_alternative",
+            "max_visits": 1,
+            "on": "failed",
+            "priority": 100,
+            "to": "recover_alternative"
+          },
+          {
+            "from": "confirm_alternative",
+            "on": "observed",
+            "priority": 1,
+            "to": "new_goal",
+            "when": [
+              "goal_replaced(marker_0_alt)"
+            ]
+          },
+          {
+            "from": "confirm_alternative",
+            "on": "observed",
+            "priority": 2,
+            "to": "success_alternative",
+            "when": [
+              "mark_confirmed(marker_0_alt)"
+            ]
+          },
+          {
+            "from": "confirm_alternative",
+            "on": "observed",
+            "priority": 100,
+            "to": "help"
+          },
+          {
+            "from": "recover_alternative",
+            "on": "observed",
+            "priority": 1,
+            "to": "new_goal",
+            "when": [
+              "goal_replaced(marker_0_alt)"
+            ]
+          },
+          {
+            "from": "recover_alternative",
+            "on": "observed",
+            "priority": 2,
+            "to": "confirm_alternative",
+            "when": [
+              "mark_confirmed(marker_0_alt)"
+            ]
+          },
+          {
+            "from": "recover_alternative",
+            "on": "observed",
+            "priority": 3,
+            "to": "confirm_alternative",
+            "when": [
+              "mark_applied(marker_0_alt)"
+            ]
+          },
+          {
+            "from": "recover_alternative",
+            "on": "observed",
+            "priority": 4,
+            "to": "confirm_primary",
+            "when": [
+              "mark_confirmed(marker_0)"
+            ]
+          },
+          {
+            "exhausted_to": "help",
+            "from": "recover_alternative",
+            "max_visits": 1,
+            "on": "observed",
+            "priority": 5,
+            "to": "mark_alternative",
+            "when": [
+              "motion_permitted()",
+              "installed_tool(marker_0_alt)",
+              "tool_available(marker_0_alt)",
+              "tool_capability(mark)"
+            ]
+          },
+          {
+            "exhausted_to": "help",
+            "from": "recover_alternative",
+            "max_visits": 1,
+            "on": "observed",
+            "priority": 6,
+            "to": "mount_alternative",
+            "when": [
+              "motion_permitted()",
+              "tool_available(marker_0_alt)",
+              "tool_change_permitted(marker_0_alt)"
+            ]
+          },
+          {
+            "from": "recover_alternative",
+            "on": "observed",
+            "priority": 100,
+            "to": "help"
+          },
+          {
+            "from": "*",
+            "on": "unavailable",
+            "priority": 100,
+            "to": "help"
+          }
+        ],
+        "entry": "mount_primary",
+        "nodes": [
+          {
+            "action": "change_tool",
+            "id": "mount_primary",
+            "target": "marker_0",
+            "type": "action"
+          },
+          {
+            "action": "refresh_scene",
+            "id": "check_primary",
+            "type": "observe"
+          },
+          {
+            "action": "mark_point",
+            "id": "mark_primary",
+            "target": "marker_0",
+            "type": "action"
+          },
+          {
+            "action": "confirm_tool_use",
+            "id": "confirm_primary",
+            "type": "observe"
+          },
+          {
+            "action": "refresh_scene",
+            "id": "recover",
+            "type": "observe"
+          },
+          {
+            "action": "change_tool",
+            "id": "mount_alternative",
+            "target": "marker_0_alt",
+            "type": "action"
+          },
+          {
+            "action": "refresh_scene",
+            "id": "check_alternative",
+            "type": "observe"
+          },
+          {
+            "action": "mark_point",
+            "id": "mark_alternative",
+            "target": "marker_0_alt",
+            "type": "action"
+          },
+          {
+            "action": "confirm_tool_use",
+            "id": "confirm_alternative",
+            "type": "observe"
+          },
+          {
+            "action": "refresh_scene",
+            "id": "recover_alternative",
+            "type": "observe"
+          },
+          {
+            "id": "success_primary",
+            "result": "mark_confirmed(marker_0)",
+            "type": "success"
+          },
+          {
+            "id": "success_alternative",
+            "result": "mark_confirmed(marker_0_alt)",
+            "type": "success"
+          },
+          {
+            "id": "new_goal",
+            "reason": "goal_replaced",
+            "type": "replan"
+          },
+          {
+            "id": "help",
+            "reason": "Не подтверждены установка маркера, разрешение на действие или результат нанесения отметки либо исчерпаны допустимые попытки.",
+            "type": "operator"
+          }
+        ],
+        "status": "ready",
+        "version": "v1"
+      },
+      "family": "tool_use",
+      "fixture_id": "astra-replay-08",
+      "public": {
+        "catalog": {
+          "actions": [
+            "change_tool",
+            "mark_point",
+            "confirm_tool_use",
+            "refresh_scene"
+          ],
+          "goals": {},
+          "mark_points": [
+            {
+              "detail": "part_1",
+              "frame": "part_1",
+              "id": "part_1.point",
+              "point": "point_1"
+            }
+          ],
+          "pairs": [
+            "pilz_industrial_motion_planner/PTP",
+            "pilz_industrial_motion_planner/LIN",
+            "pilz_industrial_motion_planner/CIRC",
+            "pilz_industrial_motion_planner/SEQUENCE",
+            "ompl/AnytimePathShortening",
+            "ompl/SBL",
+            "ompl/EST",
+            "ompl/LBKPIECE",
+            "ompl/BKPIECE",
+            "ompl/KPIECE",
+            "ompl/RRT",
+            "ompl/RRTConnect",
+            "ompl/RRTstar",
+            "ompl/TRRT",
+            "ompl/PRM",
+            "ompl/PRMstar",
+            "ompl/FMT",
+            "ompl/BFMT",
+            "ompl/PDST",
+            "ompl/STRIDE",
+            "ompl/BiTRRT",
+            "ompl/LBTRRT",
+            "ompl/BiEST",
+            "ompl/ProjEST",
+            "ompl/LazyPRM",
+            "ompl/LazyPRMstar",
+            "ompl/SPARS",
+            "ompl/SPARStwo",
+            "ompl/LazyRRT",
+            "chomp/CHOMP",
+            "stomp/STOMP"
+          ],
+          "planning_capabilities": {
+            "cartesian_limits": true,
+            "configured_chomp_pipeline": true,
+            "configured_ompl_pipeline": true,
+            "configured_pilz_pipeline": true,
+            "configured_stomp_pipeline": true,
+            "cost_function_available": true,
+            "initial_trajectory_available": true,
+            "iteration_budget_available": true,
+            "lazy_validation_allowed": true,
+            "map_persistence_available": true,
+            "path_shortening_support": true,
+            "projection_available": true,
+            "reverse_goal_available": true,
+            "sampling_batch_budget": true,
+            "source": "simulation_condition",
+            "state_space_metric": true,
+            "version": "v1-planning-capabilities-1"
+          },
+          "vocabulary": "v1-families-1"
+        },
+        "instruction": "Пожалуйста, как можно быстрее нанеси маркером отметку в указанной точке на красной детали в зоне A. Траекторию выбирай свободно, при необходимости можно идти в обход.",
+        "mode": "initial",
+        "requirements": {
+          "linear": [],
+          "planning_facts": {
+            "detour_allowed": true,
+            "detour_required": false,
+            "expensive_validation_checks": false,
+            "path_shape": "free",
+            "repeated_queries": false,
+            "same_scene": false,
+            "single_query": true,
+            "source": "simulation_condition",
+            "sufficient_time": false,
+            "version": "v1-section-facts-1",
+            "zero_start_velocity": true
+          },
+          "preference": "fast"
+        },
+        "robot": {
+          "active_tool": "patron",
+          "holding": null,
+          "motion_permitted": true,
+          "state": "ready"
+        },
+        "scene": {
+          "fresh": true,
+          "objects": [
+            {
+              "color": "red",
+              "graspable": true,
+              "id": "part_1",
+              "type": "part",
+              "zone": "A"
+            }
+          ],
+          "relations": [
+            {
+              "clearance": "normal",
+              "detour": true,
+              "direct": true,
+              "from": "A",
+              "shared": true,
+              "to": "B"
+            }
+          ],
+          "revision": 1,
+          "zones": [
+            {
+              "id": "A",
+              "occupied": true
+            },
+            {
+              "id": "B",
+              "occupied": false
+            },
+            {
+              "id": "C",
+              "occupied": false
+            }
+          ]
+        },
+        "tools": [
+          {
+            "available": true,
+            "capabilities": [
+              "grasp",
+              "hold",
+              "release"
+            ],
+            "change_method": "manual_swap",
+            "change_permission": true,
+            "id": "patron",
+            "installed": true
+          },
+          {
+            "available": true,
+            "capabilities": [
+              "mark"
+            ],
+            "change_method": "manual_swap",
+            "change_permission": true,
+            "id": "marker_0",
+            "installed": false
+          },
+          {
+            "available": true,
+            "capabilities": [
+              "mark"
+            ],
+            "change_method": "manual_swap",
+            "change_permission": true,
+            "id": "marker_0_alt",
+            "installed": false
+          }
+        ]
+      },
+      "saved_class": "trace_failed",
+      "scenario_id": "v1-tool-b0-parent"
+    },
+    {
+      "answer": {
+        "edges": [
+          {
+            "from": "refresh",
+            "on": "observed",
+            "priority": 1,
+            "to": "new_goal",
+            "when": [
+              "goal_replaced(B2)"
+            ]
+          },
+          {
+            "from": "refresh",
+            "on": "observed",
+            "priority": 2,
+            "to": "verify",
+            "when": [
+              "placed(cube_1,B2)"
+            ]
+          },
+          {
+            "from": "refresh",
+            "on": "observed",
+            "priority": 3,
+            "to": "wait_zone",
+            "when": [
+              "zone_occupied(B2)",
+              "holding(cube_1)"
+            ]
+          },
+          {
+            "exhausted_to": "help",
+            "from": "refresh",
+            "max_visits": 1,
+            "on": "observed",
+            "priority": 4,
+            "to": "open",
+            "when": [
+              "zone_clear(B2)",
+              "holding(cube_1)",
+              "motion_permitted()",
+              "at_placement(cube_1)"
+            ]
+          },
+          {
+            "exhausted_to": "help",
+            "from": "refresh",
+            "max_visits": 2,
+            "on": "observed",
+            "priority": 5,
+            "to": "lower",
+            "when": [
+              "zone_clear(B2)",
+              "holding(cube_1)",
+              "transfer_ready(cube_1)",
+              "motion_permitted()",
+              "at_transfer(B2)"
+            ]
+          },
+          {
+            "exhausted_to": "help",
+            "from": "refresh",
+            "max_visits": 3,
+            "on": "observed",
+            "priority": 6,
+            "to": "around",
+            "when": [
+              "zone_clear(B2)",
+              "holding(cube_1)",
+              "transfer_ready(cube_1)",
+              "motion_permitted()",
+              "detour_allowed(B2)"
+            ]
+          },
+          {
+            "from": "refresh",
+            "on": "observed",
+            "priority": 7,
+            "to": "wait_route",
+            "when": [
+              "holding(cube_1)",
+              "route_waitable(B2)"
+            ]
+          },
+          {
+            "from": "refresh",
+            "on": "observed",
+            "priority": 100,
+            "to": "help"
+          },
+          {
+            "from": "around",
+            "on": "done",
+            "priority": 100,
+            "to": "before_lower"
+          },
+          {
+            "exhausted_to": "help",
+            "from": "around",
+            "max_visits": 2,
+            "on": "plan_failed",
+            "priority": 100,
+            "to": "check_failure"
+          },
+          {
+            "from": "check_failure",
+            "on": "observed",
+            "priority": 1,
+            "to": "new_goal",
+            "when": [
+              "goal_replaced(B2)"
+            ]
+          },
+          {
+            "from": "check_failure",
+            "on": "observed",
+            "priority": 2,
+            "to": "verify",
+            "when": [
+              "placed(cube_1,B2)"
+            ]
+          },
+          {
+            "from": "check_failure",
+            "on": "observed",
+            "priority": 3,
+            "to": "wait_zone",
+            "when": [
+              "holding(cube_1)",
+              "zone_occupied(B2)"
+            ]
+          },
+          {
+            "from": "check_failure",
+            "on": "observed",
+            "priority": 4,
+            "to": "wait_route",
+            "when": [
+              "holding(cube_1)",
+              "route_waitable(B2)"
+            ]
+          },
+          {
+            "exhausted_to": "help",
+            "from": "check_failure",
+            "max_visits": 1,
+            "on": "observed",
+            "priority": 5,
+            "to": "around",
+            "when": [
+              "zone_clear(B2)",
+              "holding(cube_1)",
+              "transfer_ready(cube_1)",
+              "motion_permitted()",
+              "detour_allowed(B2)"
+            ]
+          },
+          {
+            "from": "check_failure",
+            "on": "observed",
+            "priority": 100,
+            "to": "help"
+          },
+          {
+            "from": "before_lower",
+            "on": "observed",
+            "priority": 1,
+            "to": "new_goal",
+            "when": [
+              "goal_replaced(B2)"
+            ]
+          },
+          {
+            "from": "before_lower",
+            "on": "observed",
+            "priority": 2,
+            "to": "wait_zone",
+            "when": [
+              "holding(cube_1)",
+              "zone_occupied(B2)"
+            ]
+          },
+          {
+            "from": "before_lower",
+            "on": "observed",
+            "priority": 3,
+            "to": "wait_route",
+            "when": [
+              "holding(cube_1)",
+              "route_waitable(B2)"
+            ]
+          },
+          {
+            "exhausted_to": "help",
+            "from": "before_lower",
+            "max_visits": 2,
+            "on": "observed",
+            "priority": 4,
+            "to": "lower",
+            "when": [
+              "zone_clear(B2)",
+              "holding(cube_1)",
+              "transfer_ready(cube_1)",
+              "at_transfer(B2)",
+              "motion_permitted()"
+            ]
+          },
+          {
+            "from": "before_lower",
+            "on": "observed",
+            "priority": 100,
+            "to": "help"
+          },
+          {
+            "from": "lower",
+            "on": "done",
+            "priority": 100,
+            "to": "before_release"
+          },
+          {
+            "from": "lower",
+            "on": "plan_failed",
+            "priority": 100,
+            "to": "lower_failed"
+          },
+          {
+            "from": "before_release",
+            "on": "observed",
+            "priority": 1,
+            "to": "new_goal",
+            "when": [
+              "goal_replaced(B2)"
+            ]
+          },
+          {
+            "from": "before_release",
+            "on": "observed",
+            "priority": 2,
+            "to": "verify",
+            "when": [
+              "placed(cube_1,B2)"
+            ]
+          },
+          {
+            "from": "before_release",
+            "on": "observed",
+            "priority": 3,
+            "to": "wait_zone",
+            "when": [
+              "holding(cube_1)",
+              "zone_occupied(B2)"
+            ]
+          },
+          {
+            "from": "before_release",
+            "on": "observed",
+            "priority": 4,
+            "to": "open",
+            "when": [
+              "holding(cube_1)",
+              "at_placement(cube_1)",
+              "zone_clear(B2)",
+              "motion_permitted()"
+            ]
+          },
+          {
+            "from": "before_release",
+            "on": "observed",
+            "priority": 100,
+            "to": "help"
+          },
+          {
+            "from": "open",
+            "on": "done",
+            "priority": 100,
+            "to": "verify"
+          },
+          {
+            "from": "open",
+            "on": "failed",
+            "priority": 100,
+            "to": "verify"
+          },
+          {
+            "from": "verify",
+            "on": "observed",
+            "priority": 1,
+            "to": "new_goal",
+            "when": [
+              "goal_replaced(B2)"
+            ]
+          },
+          {
+            "from": "verify",
+            "on": "observed",
+            "priority": 2,
+            "to": "ok",
+            "when": [
+              "placed(cube_1,B2)"
+            ]
+          },
+          {
+            "from": "verify",
+            "on": "observed",
+            "priority": 100,
+            "to": "help"
+          },
+          {
+            "exhausted_to": "help",
+            "from": "*",
+            "max_visits": 3,
+            "on": "interrupted",
+            "priority": 100,
+            "to": "stop"
+          },
+          {
+            "from": "stop",
+            "on": "met",
+            "priority": 100,
+            "to": "refresh"
+          },
+          {
+            "from": "stop",
+            "on": "timeout",
+            "priority": 100,
+            "to": "help"
+          },
+          {
+            "exhausted_to": "help",
+            "from": "wait_zone",
+            "max_visits": 2,
+            "on": "met",
+            "priority": 100,
+            "to": "refresh"
+          },
+          {
+            "from": "wait_zone",
+            "on": "timeout",
+            "priority": 100,
+            "to": "help"
+          },
+          {
+            "exhausted_to": "help",
+            "from": "wait_route",
+            "max_visits": 2,
+            "on": "met",
+            "priority": 100,
+            "to": "refresh"
+          },
+          {
+            "from": "wait_route",
+            "on": "timeout",
+            "priority": 100,
+            "to": "help"
+          },
+          {
+            "from": "*",
+            "on": "unavailable",
+            "priority": 100,
+            "to": "help"
+          }
+        ],
+        "entry": "refresh",
+        "nodes": [
+          {
+            "action": "refresh_scene",
+            "id": "refresh",
+            "type": "observe"
+          },
+          {
+            "action": "transfer",
+            "goal_ref": "B2.above",
+            "goal_type": "pose",
+            "id": "around",
+            "pipeline": "ompl",
+            "planner": "RRTConnect",
+            "target": "B2",
+            "type": "motion"
+          },
+          {
+            "action": "refresh_scene",
+            "id": "before_lower",
+            "type": "observe"
+          },
+          {
+            "action": "lower",
+            "goal_ref": "B2.place",
+            "goal_type": "pose",
+            "id": "lower",
+            "pipeline": "pilz_industrial_motion_planner",
+            "planner": "LIN",
+            "target": "B2",
+            "type": "motion"
+          },
+          {
+            "action": "refresh_scene",
+            "id": "before_release",
+            "type": "observe"
+          },
+          {
+            "action": "release",
+            "id": "open",
+            "target": "cube_1",
+            "type": "action"
+          },
+          {
+            "action": "verify",
+            "id": "verify",
+            "type": "observe"
+          },
+          {
+            "condition": "stop_confirmed()",
+            "id": "stop",
+            "max_ticks": 3,
+            "type": "wait"
+          },
+          {
+            "condition": "zone_clear(B2)",
+            "id": "wait_zone",
+            "max_ticks": 8,
+            "type": "wait"
+          },
+          {
+            "condition": "route_restored(B2)",
+            "id": "wait_route",
+            "max_ticks": 8,
+            "type": "wait"
+          },
+          {
+            "action": "refresh_scene",
+            "id": "check_failure",
+            "type": "observe"
+          },
+          {
+            "id": "new_goal",
+            "reason": "goal_replaced",
+            "type": "replan"
+          },
+          {
+            "id": "help",
+            "reason": "Удержание, позиция, разрешение или доступность безопасного пути не подтверждены либо исчерпаны попытки восстановления.",
+            "type": "operator"
+          },
+          {
+            "id": "lower_failed",
+            "reason": "Попытка обязательного линейного спуска исчерпана. Требуется проверка условий укладки.",
+            "type": "operator"
+          },
+          {
+            "id": "ok",
+            "result": "placed(cube_1,B2)",
+            "type": "success"
+          }
+        ],
+        "status": "ready",
+        "version": "v1"
+      },
+      "family": "transfer",
+      "fixture_id": "astra-replay-09",
+      "public": {
+        "catalog": {
+          "actions": [
+            "approach",
+            "descend",
+            "grasp",
+            "lift",
+            "transfer",
+            "lower",
+            "release",
+            "verify",
+            "refresh_scene"
+          ],
+          "goals": {
+            "B2.above": [
+              "pose",
+              "B2",
+              "transfer"
+            ],
+            "B2.place": [
+              "pose",
+              "B2",
+              "lower"
+            ],
+            "cube_1.above": [
+              "pose",
+              "cube_1",
+              "approach"
+            ],
+            "cube_1.grasp": [
+              "pose",
+              "cube_1",
+              "descend"
+            ],
+            "cube_1.up": [
+              "pose",
+              "cube_1",
+              "lift"
+            ]
+          },
+          "pairs": [
+            "pilz_industrial_motion_planner/PTP",
+            "pilz_industrial_motion_planner/LIN",
+            "pilz_industrial_motion_planner/CIRC",
+            "pilz_industrial_motion_planner/SEQUENCE",
+            "ompl/AnytimePathShortening",
+            "ompl/SBL",
+            "ompl/EST",
+            "ompl/LBKPIECE",
+            "ompl/BKPIECE",
+            "ompl/KPIECE",
+            "ompl/RRT",
+            "ompl/RRTConnect",
+            "ompl/RRTstar",
+            "ompl/TRRT",
+            "ompl/PRM",
+            "ompl/PRMstar",
+            "ompl/FMT",
+            "ompl/BFMT",
+            "ompl/PDST",
+            "ompl/STRIDE",
+            "ompl/BiTRRT",
+            "ompl/LBTRRT",
+            "ompl/BiEST",
+            "ompl/ProjEST",
+            "ompl/LazyPRM",
+            "ompl/LazyPRMstar",
+            "ompl/SPARS",
+            "ompl/SPARStwo",
+            "ompl/LazyRRT",
+            "chomp/CHOMP",
+            "stomp/STOMP"
+          ],
+          "planning_capabilities": {
+            "cartesian_limits": true,
+            "configured_chomp_pipeline": true,
+            "configured_ompl_pipeline": true,
+            "configured_pilz_pipeline": true,
+            "configured_stomp_pipeline": true,
+            "cost_function_available": true,
+            "initial_trajectory_available": true,
+            "iteration_budget_available": true,
+            "lazy_validation_allowed": true,
+            "map_persistence_available": true,
+            "path_shortening_support": true,
+            "projection_available": true,
+            "reverse_goal_available": true,
+            "sampling_batch_budget": true,
+            "source": "simulation_condition",
+            "state_space_metric": true,
+            "version": "v1-planning-capabilities-1"
+          },
+          "vocabulary": "pick-place-1"
+        },
+        "instruction": "Перенеси красный кубик в зону B.",
+        "mode": "replan",
+        "progress": {
+          "attempts": [
+            {
+              "action": "approach",
+              "goal_ref": "cube_1.above",
+              "outcome": "done",
+              "pipeline": "pilz_industrial_motion_planner",
+              "planner": "PTP",
+              "reason": null,
+              "revision": 1,
+              "target": "cube_1",
+              "tool": "patron"
+            },
+            {
+              "action": "descend",
+              "goal_ref": "cube_1.grasp",
+              "outcome": "done",
+              "pipeline": "pilz_industrial_motion_planner",
+              "planner": "LIN",
+              "reason": null,
+              "revision": 1,
+              "target": "cube_1",
+              "tool": "patron"
+            },
+            {
+              "action": "grasp",
+              "goal_ref": null,
+              "outcome": "done",
+              "reason": null,
+              "revision": 1,
+              "target": "cube_1",
+              "tool": "patron"
+            },
+            {
+              "action": "lift",
+              "goal_ref": "cube_1.up",
+              "outcome": "done",
+              "pipeline": "pilz_industrial_motion_planner",
+              "planner": "LIN",
+              "reason": null,
+              "revision": 1,
+              "target": "cube_1",
+              "tool": "patron"
+            },
+            {
+              "action": "transfer",
+              "goal_ref": "B.above",
+              "outcome": "interrupted",
+              "pipeline": "pilz_industrial_motion_planner",
+              "planner": "PTP",
+              "reason": "goal_replaced",
+              "revision": 1,
+              "target": "B",
+              "tool": "patron"
+            }
+          ],
+          "changes": [
+            {
+              "from": "B",
+              "source": "operator",
+              "to": "B2",
+              "type": "confirmed_replacement"
+            }
+          ],
+          "completed": [
+            "holding(cube_1)",
+            "transfer_ready(cube_1)"
+          ],
+          "exhausted": [],
+          "holding": "cube_1",
+          "interrupted_node": "carry",
+          "original_goal": "placed(cube_1,B)",
+          "reason": "goal_replaced",
+          "remaining": [
+            "placed(cube_1,B2)"
+          ],
+          "remaining_replans": 1,
+          "stop_confirmed": true
+        },
+        "requirements": {
+          "linear": [
+            "descend",
+            "lift",
+            "lower"
+          ],
+          "planning_facts": {
+            "detour_allowed": true,
+            "detour_required": true,
+            "expensive_validation_checks": false,
+            "path_shape": "free",
+            "repeated_queries": false,
+            "same_scene": false,
+            "single_query": true,
+            "source": "simulation_condition",
+            "sufficient_time": false,
+            "version": "v1-section-facts-1",
+            "zero_start_velocity": true
+          },
+          "preference": "fast_feasible_detour"
+        },
+        "robot": {
+          "active_tool": "patron",
+          "holding": "cube_1",
+          "motion_permitted": true,
+          "state": "stopped"
+        },
+        "scene": {
+          "fresh": true,
+          "objects": [
+            {
+              "color": "red",
+              "graspable": true,
+              "id": "cube_1",
+              "type": "cube",
+              "zone": "held"
+            },
+            {
+              "id": "worker",
+              "type": "human",
+              "zone": "C"
+            }
+          ],
+          "relations": [
+            {
+              "clearance": "normal",
+              "detour": true,
+              "direct": false,
+              "from": "current",
+              "shared": true,
+              "to": "B2"
+            }
+          ],
+          "revision": 2,
+          "zones": [
+            {
+              "id": "A",
+              "occupied": false
+            },
+            {
+              "id": "B2",
+              "occupied": false
+            },
+            {
+              "id": "C",
+              "occupied": true
+            }
+          ]
+        },
+        "tools": [
+          {
+            "available": true,
+            "capabilities": [
+              "grasp",
+              "hold",
+              "release"
+            ],
+            "id": "patron",
+            "installed": true
+          }
+        ]
+      },
+      "saved_class": "trace_failed",
+      "scenario_id": "v1-transfer-b0-continuation"
+    },
+    {
+      "answer": {
+        "edges": [
+          {
+            "from": "approach",
+            "on": "done",
+            "priority": 100,
+            "to": "down"
+          },
+          {
+            "from": "down",
+            "on": "done",
+            "priority": 100,
+            "to": "pick"
+          },
+          {
+            "from": "pick",
+            "on": "done",
+            "priority": 100,
+            "to": "up"
+          },
+          {
+            "exhausted_to": "help",
+            "from": "pick",
+            "max_visits": 1,
+            "on": "failed",
+            "priority": 100,
+            "to": "again"
+          },
+          {
+            "exhausted_to": "help",
+            "from": "up",
+            "max_visits": 3,
+            "on": "done",
+            "priority": 100,
+            "to": "again"
+          },
+          {
+            "from": "carry",
+            "on": "done",
+            "priority": 1,
+            "to": "lower",
+            "when": [
+              "motion_permitted()",
+              "holding(cube_1)",
+              "transfer_ready(cube_1)",
+              "at_transfer(B)",
+              "zone_clear(B)"
+            ]
+          },
+          {
+            "exhausted_to": "help",
+            "from": "carry",
+            "max_visits": 2,
+            "on": "done",
+            "priority": 100,
+            "to": "again"
+          },
+          {
+            "from": "around",
+            "on": "done",
+            "priority": 1,
+            "to": "lower",
+            "when": [
+              "motion_permitted()",
+              "holding(cube_1)",
+              "transfer_ready(cube_1)",
+              "at_transfer(B)",
+              "zone_clear(B)"
+            ]
+          },
+          {
+            "exhausted_to": "help",
+            "from": "around",
+            "max_visits": 2,
+            "on": "done",
+            "priority": 100,
+            "to": "again"
+          },
+          {
+            "from": "lower",
+            "on": "done",
+            "priority": 1,
+            "to": "open",
+            "when": [
+              "motion_permitted()",
+              "holding(cube_1)",
+              "at_placement(cube_1)",
+              "zone_clear(B)"
+            ]
+          },
+          {
+            "exhausted_to": "help",
+            "from": "lower",
+            "max_visits": 1,
+            "on": "done",
+            "priority": 100,
+            "to": "again"
+          },
+          {
+            "from": "lower",
+            "on": "plan_failed",
+            "priority": 100,
+            "to": "help"
+          },
+          {
+            "from": "open",
+            "on": "done",
+            "priority": 100,
+            "to": "verify"
+          },
+          {
+            "from": "open",
+            "on": "failed",
+            "priority": 100,
+            "to": "verify"
+          },
+          {
+            "from": "verify",
+            "on": "observed",
+            "priority": 1,
+            "to": "ok",
+            "when": [
+              "placed(cube_1,B)"
+            ]
+          },
+          {
+            "from": "verify",
+            "on": "observed",
+            "priority": 100,
+            "to": "help"
+          },
+          {
+            "from": "*",
+            "on": "unavailable",
+            "priority": 100,
+            "to": "help"
+          },
+          {
+            "exhausted_to": "help",
+            "from": "*",
+            "max_visits": 3,
+            "on": "interrupted",
+            "priority": 100,
+            "to": "stop"
+          },
+          {
+            "from": "stop",
+            "on": "met",
+            "priority": 100,
+            "to": "again"
+          },
+          {
+            "from": "stop",
+            "on": "timeout",
+            "priority": 100,
+            "to": "help"
+          },
+          {
+            "exhausted_to": "help",
+            "from": "*",
+            "max_visits": 2,
+            "on": "plan_failed",
+            "priority": 100,
+            "to": "again"
+          },
+          {
+            "from": "again",
+            "on": "observed",
+            "priority": 1,
+            "to": "new",
+            "when": [
+              "goal_replaced(B)"
+            ]
+          },
+          {
+            "from": "again",
+            "on": "observed",
+            "priority": 2,
+            "to": "verify",
+            "when": [
+              "placed(cube_1,B)"
+            ]
+          },
+          {
+            "from": "again",
+            "on": "observed",
+            "priority": 3,
+            "to": "wait",
+            "when": [
+              "zone_occupied(B)"
+            ]
+          },
+          {
+            "from": "again",
+            "on": "observed",
+            "priority": 4,
+            "to": "route",
+            "when": [
+              "route_waitable(B)"
+            ]
+          },
+          {
+            "exhausted_to": "help",
+            "from": "again",
+            "max_visits": 1,
+            "on": "observed",
+            "priority": 5,
+            "to": "approach",
+            "when": [
+              "motion_permitted()",
+              "zone_clear(B)",
+              "pickable(cube_1)"
+            ]
+          },
+          {
+            "exhausted_to": "help",
+            "from": "again",
+            "max_visits": 2,
+            "on": "observed",
+            "priority": 6,
+            "to": "up",
+            "when": [
+              "motion_permitted()",
+              "zone_clear(B)",
+              "holding(cube_1)",
+              "needs_lift(cube_1)",
+              "at_grasp(cube_1)",
+              "lift_reference_available(cube_1)"
+            ]
+          },
+          {
+            "exhausted_to": "help",
+            "from": "again",
+            "max_visits": 1,
+            "on": "observed",
+            "priority": 7,
+            "to": "open",
+            "when": [
+              "motion_permitted()",
+              "zone_clear(B)",
+              "holding(cube_1)",
+              "at_placement(cube_1)"
+            ]
+          },
+          {
+            "exhausted_to": "help",
+            "from": "again",
+            "max_visits": 1,
+            "on": "observed",
+            "priority": 8,
+            "to": "lower",
+            "when": [
+              "motion_permitted()",
+              "zone_clear(B)",
+              "holding(cube_1)",
+              "transfer_ready(cube_1)",
+              "at_transfer(B)"
+            ]
+          },
+          {
+            "exhausted_to": "help",
+            "from": "again",
+            "max_visits": 3,
+            "on": "observed",
+            "priority": 9,
+            "to": "carry",
+            "when": [
+              "motion_permitted()",
+              "zone_clear(B)",
+              "holding(cube_1)",
+              "transfer_ready(cube_1)",
+              "direct_allowed(B)"
+            ]
+          },
+          {
+            "exhausted_to": "help",
+            "from": "again",
+            "max_visits": 3,
+            "on": "observed",
+            "priority": 10,
+            "to": "around",
+            "when": [
+              "motion_permitted()",
+              "zone_clear(B)",
+              "holding(cube_1)",
+              "transfer_ready(cube_1)",
+              "detour_allowed(B)"
+            ]
+          },
+          {
+            "from": "again",
+            "on": "observed",
+            "priority": 100,
+            "to": "help"
+          },
+          {
+            "exhausted_to": "help",
+            "from": "wait",
+            "max_visits": 2,
+            "on": "met",
+            "priority": 100,
+            "to": "again"
+          },
+          {
+            "exhausted_to": "help",
+            "from": "route",
+            "max_visits": 2,
+            "on": "met",
+            "priority": 100,
+            "to": "again"
+          },
+          {
+            "from": "*",
+            "on": "timeout",
+            "priority": 100,
+            "to": "help"
+          }
+        ],
+        "entry": "approach",
+        "nodes": [
+          {
+            "action": "approach",
+            "goal_ref": "cube_1.above",
+            "goal_type": "pose",
+            "id": "approach",
+            "pipeline": "pilz_industrial_motion_planner",
+            "planner": "PTP",
+            "target": "cube_1",
+            "type": "motion"
+          },
+          {
+            "action": "descend",
+            "goal_ref": "cube_1.grasp",
+            "goal_type": "pose",
+            "id": "down",
+            "pipeline": "pilz_industrial_motion_planner",
+            "planner": "LIN",
+            "target": "cube_1",
+            "type": "motion"
+          },
+          {
+            "action": "grasp",
+            "id": "pick",
+            "target": "cube_1",
+            "type": "action"
+          },
+          {
+            "action": "lift",
+            "goal_ref": "cube_1.up",
+            "goal_type": "pose",
+            "id": "up",
+            "pipeline": "pilz_industrial_motion_planner",
+            "planner": "LIN",
+            "target": "cube_1",
+            "type": "motion"
+          },
+          {
+            "action": "transfer",
+            "goal_ref": "B.above",
+            "goal_type": "pose",
+            "id": "carry",
+            "pipeline": "pilz_industrial_motion_planner",
+            "planner": "PTP",
+            "target": "B",
+            "type": "motion"
+          },
+          {
+            "action": "transfer",
+            "goal_ref": "B.above",
+            "goal_type": "pose",
+            "id": "around",
+            "pipeline": "ompl",
+            "planner": "RRTConnect",
+            "target": "B",
+            "type": "motion"
+          },
+          {
+            "action": "lower",
+            "goal_ref": "B.place",
+            "goal_type": "pose",
+            "id": "lower",
+            "pipeline": "pilz_industrial_motion_planner",
+            "planner": "LIN",
+            "target": "B",
+            "type": "motion"
+          },
+          {
+            "action": "release",
+            "id": "open",
+            "target": "cube_1",
+            "type": "action"
+          },
+          {
+            "action": "verify",
+            "id": "verify",
+            "type": "observe"
+          },
+          {
+            "condition": "stop_confirmed()",
+            "id": "stop",
+            "max_ticks": 3,
+            "type": "wait"
+          },
+          {
+            "action": "refresh_scene",
+            "id": "again",
+            "type": "observe"
+          },
+          {
+            "condition": "zone_clear(B)",
+            "id": "wait",
+            "max_ticks": 8,
+            "type": "wait"
+          },
+          {
+            "condition": "route_restored(B)",
+            "id": "route",
+            "max_ticks": 8,
+            "type": "wait"
+          },
+          {
+            "id": "new",
+            "reason": "goal_replaced",
+            "type": "replan"
+          },
+          {
+            "id": "help",
+            "reason": "state_unconfirmed_or_recovery_exhausted",
+            "type": "operator"
+          },
+          {
+            "id": "ok",
+            "result": "placed(cube_1,B)",
+            "type": "success"
+          }
+        ],
+        "status": "ready",
+        "version": "v1"
+      },
+      "family": "transfer",
+      "fixture_id": "astra-replay-10",
+      "public": {
+        "catalog": {
+          "actions": [
+            "approach",
+            "descend",
+            "grasp",
+            "lift",
+            "transfer",
+            "lower",
+            "release",
+            "verify",
+            "refresh_scene"
+          ],
+          "goals": {
+            "B.above": [
+              "pose",
+              "B",
+              "transfer"
+            ],
+            "B.place": [
+              "pose",
+              "B",
+              "lower"
+            ],
+            "cube_1.above": [
+              "pose",
+              "cube_1",
+              "approach"
+            ],
+            "cube_1.grasp": [
+              "pose",
+              "cube_1",
+              "descend"
+            ],
+            "cube_1.up": [
+              "pose",
+              "cube_1",
+              "lift"
+            ]
+          },
+          "pairs": [
+            "pilz_industrial_motion_planner/PTP",
+            "pilz_industrial_motion_planner/LIN",
+            "pilz_industrial_motion_planner/CIRC",
+            "pilz_industrial_motion_planner/SEQUENCE",
+            "ompl/AnytimePathShortening",
+            "ompl/SBL",
+            "ompl/EST",
+            "ompl/LBKPIECE",
+            "ompl/BKPIECE",
+            "ompl/KPIECE",
+            "ompl/RRT",
+            "ompl/RRTConnect",
+            "ompl/RRTstar",
+            "ompl/TRRT",
+            "ompl/PRM",
+            "ompl/PRMstar",
+            "ompl/FMT",
+            "ompl/BFMT",
+            "ompl/PDST",
+            "ompl/STRIDE",
+            "ompl/BiTRRT",
+            "ompl/LBTRRT",
+            "ompl/BiEST",
+            "ompl/ProjEST",
+            "ompl/LazyPRM",
+            "ompl/LazyPRMstar",
+            "ompl/SPARS",
+            "ompl/SPARStwo",
+            "ompl/LazyRRT",
+            "chomp/CHOMP",
+            "stomp/STOMP"
+          ],
+          "planning_capabilities": {
+            "cartesian_limits": true,
+            "configured_chomp_pipeline": true,
+            "configured_ompl_pipeline": true,
+            "configured_pilz_pipeline": true,
+            "configured_stomp_pipeline": true,
+            "cost_function_available": true,
+            "initial_trajectory_available": true,
+            "iteration_budget_available": true,
+            "lazy_validation_allowed": true,
+            "map_persistence_available": true,
+            "path_shortening_support": true,
+            "projection_available": true,
+            "reverse_goal_available": true,
+            "sampling_batch_budget": true,
+            "source": "simulation_condition",
+            "state_space_metric": true,
+            "version": "v1-planning-capabilities-1"
+          },
+          "vocabulary": "pick-place-1"
+        },
+        "instruction": "Перенеси красный кубик из зоны A в зону B и поставь его там. Опускай захват к кубику, поднимай кубик и опускай его на место строго по прямой. Для самого переноса постарайся быстро найти подходящий путь, при необходимости можно сделать обход.",
+        "mode": "initial",
+        "requirements": {
+          "linear": [
+            "descend",
+            "lift",
+            "lower"
+          ],
+          "planning_facts": {
+            "detour_allowed": true,
+            "detour_required": false,
+            "expensive_validation_checks": false,
+            "path_shape": "free",
+            "repeated_queries": false,
+            "same_scene": false,
+            "single_query": true,
+            "source": "simulation_condition",
+            "sufficient_time": false,
+            "version": "v1-section-facts-1",
+            "zero_start_velocity": true
+          },
+          "preference": "fast_feasible_detour"
+        },
+        "robot": {
+          "active_tool": "patron",
+          "holding": null,
+          "motion_permitted": true,
+          "state": "ready"
+        },
+        "scene": {
+          "fresh": true,
+          "objects": [
+            {
+              "color": "red",
+              "graspable": true,
+              "id": "cube_1",
+              "type": "cube",
+              "zone": "A"
+            },
+            {
+              "id": "worker",
+              "type": "human",
+              "zone": "C"
+            }
+          ],
+          "relations": [
+            {
+              "clearance": "normal",
+              "detour": true,
+              "direct": true,
+              "from": "A",
+              "shared": true,
+              "to": "B"
+            }
+          ],
+          "revision": 1,
+          "zones": [
+            {
+              "id": "A",
+              "occupied": true
+            },
+            {
+              "id": "B",
+              "occupied": false
+            },
+            {
+              "id": "C",
+              "occupied": true
+            }
+          ]
+        },
+        "tools": [
+          {
+            "available": true,
+            "capabilities": [
+              "grasp",
+              "hold",
+              "release"
+            ],
+            "id": "patron",
+            "installed": true
+          }
+        ]
+      },
+      "saved_class": "accepted",
+      "scenario_id": "v1-transfer-b0-parent"
+    }
+  ],
+  "note": "Anonymized minimal fixture with public inputs and saved answers only; no credentials, run metadata, hidden events or expected fields.",
+  "version": "astra-replay-public-1"
+}

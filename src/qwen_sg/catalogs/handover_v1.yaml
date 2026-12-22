@@ -1,0 +1,190 @@
+name: handover_v1
+actions:
+  move_above:
+    purpose: Подойти к объекту сверху перед захватом или передачей.
+    target_required: true
+    target_types: [cube]
+    params:
+      offset_z:
+        type: number
+        required: false
+        default: 0.10
+        min: 0.03
+        max: 0.30
+        overridable: true
+        unit: m
+    planners: [ptp, rrt_connect]
+    preconditions: ["available($target)"]
+    effects: []
+    confirmation: "available($target)"
+    duration_ticks: 2
+    pause_policy: safe_point
+    reentry_policy: restart_approach
+  descend:
+    purpose: Линейно опуститься к объекту для захвата.
+    target_required: true
+    target_types: [cube]
+    params: {}
+    planners: [lin]
+    preconditions: ["available($target)"]
+    effects: []
+    confirmation: "available($target)"
+    duration_ticks: 1
+    pause_policy: safe_point
+    reentry_policy: restart_approach
+  close_gripper:
+    purpose: Закрыть захват на выбранном предмете.
+    target_required: true
+    target_types: [cube]
+    params: {}
+    planners: []
+    preconditions: ["gripper_empty()"]
+    effects: ["grasp_confirmed($target)"]
+    confirmation: "grasp_confirmed($target)"
+    duration_ticks: 1
+    pause_policy: not_pausable
+    reentry_policy: reconcile_state
+  ascend:
+    purpose: Поднять удерживаемый предмет.
+    target_required: false
+    target_types: []
+    params: {}
+    planners: [lin]
+    preconditions: []
+    effects: []
+    confirmation: "lift_clear()"
+    duration_ticks: 1
+    pause_policy: safe_point
+    reentry_policy: reconcile_state
+  move_to:
+    purpose: Перенести предмет в зону передачи.
+    target_required: true
+    target_types: [handover_zone]
+    params: {}
+    planners: [ptp]
+    preconditions: []
+    effects: []
+    confirmation: "ptp_allowed($target)"
+    duration_ticks: 1
+    pause_policy: safe_point
+    reentry_policy: restart_approach
+  wait_for_receiver:
+    purpose: Дождаться подтверждённой готовности получателя принять предмет.
+    target_required: true
+    target_types: [human]
+    params:
+      timeout_ticks:
+        type: integer
+        required: false
+        default: 10
+        min: 1
+        max: 100
+        overridable: true
+        unit: tick
+    planners: []
+    preconditions: []
+    effects: ["receiver_ready($target)"]
+    confirmation: "receiver_ready($target)"
+    duration_ticks: 1
+    pause_policy: not_pausable
+    reentry_policy: wait_bounded
+  open_gripper:
+    purpose: Отпустить предмет в руку получателя.
+    target_required: true
+    target_types: [cube]
+    params: {}
+    planners: []
+    preconditions: ["receiver_ready($receiver)"]
+    effects: ["released($target)"]
+    confirmation: "released($target)"
+    duration_ticks: 1
+    pause_policy: not_pausable
+    reentry_policy: reconcile_state
+  confirm_handover:
+    purpose: Независимо подтвердить получение переданного предмета.
+    target_required: true
+    target_types: [cube]
+    params: {}
+    planners: []
+    preconditions: ["released($target)"]
+    effects: ["delivered($target)"]
+    confirmation: "delivered($target)"
+    duration_ticks: 1
+    pause_policy: not_pausable
+    reentry_policy: reconcile_state
+  retreat:
+    purpose: Отвести инструмент от зоны передачи после завершения передачи.
+    target_required: false
+    target_types: []
+    params: {}
+    planners: [lin]
+    preconditions: []
+    effects: ["retreated($station)"]
+    confirmation: "retreat_clear()"
+    duration_ticks: 1
+    pause_policy: safe_point
+    reentry_policy: restart_exit
+planners:
+  ptp:
+    purpose: Свободное движение точка-точка.
+    constraints: ["ptp_allowed"]
+  lin:
+    purpose: Линейное движение по допустимому участку.
+    constraints: ["linear_clear"]
+  rrt_connect:
+    purpose: Обходной планировщик при запрете прямого подхода.
+    constraints: ["detour_allowed"]
+predicates:
+  available:
+    arg_types: [object]
+    description: Объект доступен для подхода.
+  ptp_allowed:
+    arg_types: [object]
+    description: Планировщик PTP допустим для цели.
+  detour_allowed:
+    arg_types: [object]
+    description: Обход RRTConnect разрешён для цели.
+  linear_clear:
+    arg_types: [object]
+    description: Линейный спуск или подъём чист.
+  lift_clear:
+    arg_types: []
+    description: Подъём из текущего положения чист.
+  retreat_clear:
+    arg_types: []
+    description: Отвод инструмента чист.
+  gripper_empty:
+    arg_types: []
+    description: Захват подтверждённо пуст.
+  delivered:
+    arg_types: [object]
+    description: Получение предмета независимо подтверждено.
+  grasp_confirmed:
+    arg_types: [object]
+    description: Захват предмета подтверждён наблюдением.
+  released:
+    arg_types: [object]
+    description: Предмет отпущен в руку получателя.
+  receiver_ready:
+    arg_types: [object]
+    description: Получатель разрешил отпускание.
+  retreated:
+    arg_types: [object]
+    description: Обязательный отвод от зоны завершён.
+  holding:
+    arg_types: [object]
+    description: Предмет подтверждённо удерживается.
+  placed:
+    arg_types: [object, object]
+    description: Предмет подтверждённо размещён в месте.
+  protective_stop:
+    arg_types: []
+    description: Защитный сигнал остановки.
+profiles:
+  move_above:
+    offset_z:
+      value: 0.10
+      unit: m
+      min: 0.03
+      max: 0.30
+      overridable: true

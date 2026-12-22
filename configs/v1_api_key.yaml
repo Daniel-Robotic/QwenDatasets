@@ -1,0 +1,131 @@
+# ============================================================================
+# Версия v1 · полный пилот (60 входов) через свой base_url + API KEY
+# ============================================================================
+# Polza уже настроена: профиль polza_ai, ключ из окружения POLZA_API_KEY.
+# Перед платным запуском сверьте тариф и лимит. При смене провайдера проверьте:
+#   1) base_url: адрес вашего OpenAI-совместимого API до /v1,
+#      например https://api.example.com/v1 (без /chat/completions).
+#   2) api_key_env: имя переменной окружения с ключом. Ключ в YAML НЕ пишите.
+#   3) model: точное имя модели у вашего провайдера.
+#   4) usd_per_million.input / output: цены за 1 млн токенов из вашего тарифа.
+#   5) budget.max_usd: денежный лимит на прогон (защита от лишних расходов).
+#
+# Если у вас локальный сервер без ключа на loopback (http://127.0.0.1:8000/v1):
+#   auth: none
+#   billing: local
+#   # api_key_env: MY_API_KEY   # удалить
+#   usd_per_million: {input: 0, output: 0}
+#
+# ПРОВЕРКА:
+#   uv run qwen-sg providers check --config configs/v1_api_key.yaml
+#   uv run qwen-sg preflight --config configs/v1_api_key.yaml
+# НЕОБЯЗАТЕЛЬНЫЙ ПЛАТНЫЙ ЗАПРОС:
+#   uv run qwen-sg providers probe --profile polza_ai --config configs/v1_api_key.yaml
+#
+# БЕСПЛАТНАЯ ПРОВЕРКА:
+#   uv run qwen-sg generate --config configs/v1_api_key.yaml --offline --run-id v1-api-offline
+#
+# РЕАЛЬНАЯ ГЕНЕРАЦИЯ (без --offline):
+#   uv run qwen-sg generate --config configs/v1_api_key.yaml --run-id v1-api
+#   uv run qwen-sg status --run-id v1-api --config configs/v1_api_key.yaml
+#   uv run qwen-sg resume --run-id v1-api --config configs/v1_api_key.yaml
+#   uv run qwen-sg validate --run-id v1-api --config configs/v1_api_key.yaml
+#   uv run qwen-sg export --run-id v1-api --config configs/v1_api_key.yaml --out runs/v1-api/export
+# ============================================================================
+
+# seed: зерно детерминированной генерации.
+seed: 42
+# target_cases: число входов (для v1-пилота — 60).
+target_cases: 60
+# max_candidates: максимум кандидатов (>= target_cases).
+max_candidates: 600
+
+# contract_version: технический контракт OpenSpec (v1).
+contract_version: v1
+# profile_version: версия профиля 31 пары iiwa_arm.
+profile_version: iiwa_arm_31-1.0
+# vocabulary: версия словаря операций/предикатов.
+vocabulary: v1-families-1
+# planner_profile: имя профиля пар планировщиков.
+planner_profile: iiwa_arm_31
+# preference_rules_version: версия правил предпочтения.
+preference_rules_version: v1-preferences-1
+# prompt_version: версия текстов промптов.
+prompt_version: v1-prompts-7
+# coverage: pilot — разрешён пилот, полный выпуск/50k запрещён.
+coverage: pilot
+
+# splits: распределение 60 входов (сумма = 60).
+splits: {train: 36, validation: 12, test: 12}
+# status_counts: распределение статусов (сумма = 60).
+status_counts: {ready: 50, blocked: 5, clarification_required: 5}
+# ready_family_counts: распределение ready по семействам (сумма = 50).
+ready_family_counts: {transfer: 20, handover: 10, tool_use: 10, composite: 10}
+
+# database_path: SQLite-файл прогона.
+database_path: runs/qwen_sg.sqlite3
+# assembly_catalog: каталог сборки из пакета.
+assembly_catalog: assembly.yaml
+# allow_metered_fallback: запрет скрытого перехода на другой платный профиль.
+allow_metered_fallback: false
+
+providers:
+  polza_ai:
+    # driver: openai_compatible = любой OpenAI-совместимый /v1 endpoint.
+    driver: openai_compatible
+    # base_url: адрес API до /v1 (без /chat/completions).
+    base_url: https://polza.ai/api/v1
+    # auth: api_key_env = ключ из переменной окружения.
+    auth: api_key_env
+    # api_key_env: <-- имя переменной с ключом (экспортируйте её в терминале).
+    api_key_env: POLZA_API_KEY
+    # billing: metered = оплата по токенам; требуются тариф и budget.max_usd.
+    billing: metered
+    # model: точное имя модели у провайдера.
+    model: deepseek/deepseek-v4.1-flash-1214
+    # usd_per_million: <-- цены вашего тарифа за 1 млн входных/выходных токенов.
+    # Нужны для расчёта резерва и контроля бюджета (не занижайте их).
+    usd_per_million:
+      input: 0.029241
+      output: 0.14
+    # concurrency: число параллельных запросов к API; 1 безопасно для первого прогона.
+    concurrency: 1
+
+# routes: все 6 ролей v1 обязательны.
+routes:
+  task: [polza_ai]
+  task_check: [polza_ai]
+  program: [polza_ai]
+  program_check: [polza_ai]
+  rationale: [polza_ai]
+  rationale_check: [polza_ai]
+
+budget:
+  # max_usd: <-- максимальная сумма расходов на прогон; при исчерпании останов.
+  # Для 60 v1-входов (~320 вызовов) поставьте комфортный лимит или тестируйте offline.
+  max_usd: 10.00
+  # max_attempts_per_stage: всего попыток этапа, включая исправления и транспорт.
+  max_attempts_per_stage: 2
+  # max_program_repairs: сколько раз можно запросить исправление program по публичным ошибкам.
+  max_program_repairs: 1
+  # pause_after_rejections: пауза после стольких подряд окончательных отказов (0 отключает).
+  pause_after_rejections: 5
+  # request_timeout_seconds: тайм-аут одного вызова; если у профиля ниже не задан
+  # timeout_seconds, профиль автоматически наследует это значение.
+  request_timeout_seconds: 300
+  # retry_backoff_seconds: пауза перед повтором временной ошибки.
+  retry_backoff_seconds: 0.05
+  # max_input_per_call: лимит входа (без обрезки данных).
+  max_input_per_call: 65536
+  # max_output_per_call: резерв выхода (без обрезки ответа).
+  max_output_per_call: 8192
+
+export:
+  # variants: direct и reasoning.
+  variants: [direct, reasoning]
+  # rationale_max_tokens: лимит длины обоснования.
+  rationale_max_tokens: 256
+  # shard_cases: порог шардирования.
+  shard_cases: 5000
+  # max_seq_length: целевая длина последовательности.
+  max_seq_length: 16384

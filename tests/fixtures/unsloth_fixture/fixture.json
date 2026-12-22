@@ -1,0 +1,8 @@
+{
+  "fixture_version": "unsloth-fixture-1",
+  "note": "Deterministic offline tokenizer/template fixture for check-training mechanics only; this is not real Qwen weights or a real Transformers/Unsloth install.",
+  "versions": {
+    "transformers": "4.55.0",
+    "unsloth": "2025.10.0"
+  }
+}

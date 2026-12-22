@@ -1,0 +1,5 @@
+{
+  "note": "Synthetic offline fixture of /api/v1/tools (not a real Cobot capture).",
+  "tools": ["gripper", "dispenser", "scanner", "marker"],
+  "token": "fixture-token-must-not-appear"
+}

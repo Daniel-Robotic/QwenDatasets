@@ -1,0 +1,111 @@
+# ============================================================================
+# Версия v1 · рабочий профиль Codex Astra с исправлением графа и объяснения
+# ============================================================================
+# Итеративный профиль для сильной модели GPT-6.3 Astra через штатный Codex CLI:
+# до 6 попыток program (первый ответ + до 5 исправлений по публичной диагностике)
+# и до 2 отдельных исправлений rationale при неизменном графе.
+#
+# ЗАПУСК ШТАТНЫМ CLI (из корня проекта):
+#   codex login                      # один раз; секреты проект не читает
+#   uv run qwen-sg providers check --config configs/v1_codex_astra.yaml
+#   uv run qwen-sg preflight --config configs/v1_codex_astra.yaml
+#   uv run qwen-sg generate --config configs/v1_codex_astra.yaml --run-id v1-codex-astra
+#   uv run qwen-sg status --run-id v1-codex-astra --config configs/v1_codex_astra.yaml
+#   uv run qwen-sg resume --run-id v1-codex-astra --config configs/v1_codex_astra.yaml
+#   uv run qwen-sg validate --run-id v1-codex-astra --config configs/v1_codex_astra.yaml
+#   uv run qwen-sg export --run-id v1-codex-astra --config configs/v1_codex_astra.yaml --out runs/v1-codex-astra/export
+#
+# БЕСПЛАТНАЯ ПРОВЕРКА БЕЗ ПОДПИСКИ (те же 60 входов на offline-фикстурах):
+#   uv run qwen-sg generate --config configs/v1_codex_astra.yaml --offline --run-id v1-codex-astra-offline
+#
+# Платные реальные вызовы запускаются только отдельным решением после оценки бюджета.
+# ============================================================================
+
+# seed: зерно детерминированной генерации сцен/групп. Одинаковый seed = одинаковый набор.
+seed: 42
+# target_cases: сколько публичных входов должно быть принято в корпусе. Для v1-пилота — 60.
+target_cases: 60
+# max_candidates: максимум кандидатов, которые разрешено перебрать (>= target_cases).
+max_candidates: 600
+
+# contract_version: технический идентификатор контракта из OpenSpec (v1).
+# Не меняйте на sg-1/sg-2: у них другие схемы ответов и экспорты.
+contract_version: v1
+# profile_version: версия профиля планировщиков iiwa_arm (31 пара).
+profile_version: iiwa_arm_31-1.0
+# vocabulary: версия словаря операций/предикатов. v1-families-1 включает все семейства.
+vocabulary: v1-families-1
+# planner_profile: имя профиля пар планировщиков.
+planner_profile: iiwa_arm_31
+# preference_rules_version: версия правил выбора планировщика (эвристики, не замеры).
+preference_rules_version: v1-preferences-1
+# prompt_version: версия текстов промптов ролей.
+prompt_version: v1-prompts-7
+# coverage: режим профиля. pilot — разрешён пилот, полный выпуск/50k запрещён.
+coverage: pilot
+
+# splits: распределение 60 входов по трём частям. Сумма должна быть 60.
+splits: {train: 36, validation: 12, test: 12}
+# status_counts: сколько ответов каждого статуса ожидается. Сумма = 60.
+status_counts: {ready: 50, blocked: 5, clarification_required: 5}
+# ready_family_counts: распределение ready-входов по семействам задач. Сумма = 50.
+ready_family_counts: {transfer: 20, handover: 10, tool_use: 10, composite: 10}
+
+# database_path: путь к SQLite, куда пишутся прогоны, случаи, попытки, трассы.
+database_path: runs/qwen_sg.sqlite3
+# assembly_catalog: имя каталога сборки из пакета (оставьте assembly.yaml).
+assembly_catalog: assembly.yaml
+# allow_metered_fallback: false = запрещён скрытый переход на другой платный профиль.
+allow_metered_fallback: false
+
+providers:
+  codex:
+    # driver: codex_cli = запуск официального Codex CLI в изолированной временной папке.
+    driver: codex_cli
+    # auth: cli_login = вход выполняется самим CLI (codex login), пароль/токен проект не читает.
+    auth: cli_login
+    # billing: subscription = расходуется квота подписки; стоимость может быть неизвестна.
+    billing: subscription
+    # model: точное имя модели профиля Astra.
+    model: gpt-6.3-astra
+    # concurrency: сколько параллельных вызовов профиля. Для подписки безопасно 1.
+    concurrency: 1
+
+# routes: какая роль какому профилю назначена. Все 6 ролей v1 обязательны.
+# Для дочернего replan этапы task/task_check пропускаются.
+# Можно назначить разные профили на разные роли, но сначала проще один.
+routes:
+  task: [codex]              # придумать формулировку задания оператора
+  task_check: [codex]        # независимо проверить формулировку задания
+  program: [codex]           # составить ситуационный граф (ответ v1)
+  program_check: [codex]     # независимо проверить граф (обязательно для v1)
+  rationale: [codex]         # краткое публичное обоснование
+  rationale_check: [codex]   # проверить обоснование
+
+budget:
+  # max_attempts_per_stage: 6 попыток program = первый ответ + до 5 исправлений графа.
+  max_attempts_per_stage: 6
+  # max_program_repairs: до 5 полных замен графа по публичным ошибкам до закрытого экзамена.
+  max_program_repairs: 5
+  # max_rationale_repairs: до 2 исправлений обоснования при неизменном графе.
+  max_rationale_repairs: 2
+  # request_timeout_seconds: тайм-аут одного вызова; если у профиля ниже не задан
+  # timeout_seconds, профиль автоматически наследует это значение.
+  request_timeout_seconds: 300
+  # retry_backoff_seconds: пауза перед повтором при временной ошибке.
+  retry_backoff_seconds: 0.05
+  # max_input_per_call: жёсткий верхний лимит входных токенов одного вызова.
+  # Каталог/состояние/граф НЕ обрезаются: при превышении будет context_overflow.
+  max_input_per_call: 65536
+  # max_output_per_call: резерв токенов под ответ; ответ не обрезается.
+  max_output_per_call: 8192
+
+export:
+  # variants: публиковать оба варианта ответа — чистый JSON и JSON с rationale.
+  variants: [direct, reasoning]
+  # rationale_max_tokens: лимит длины краткого обоснования (в токенах-словах).
+  rationale_max_tokens: 256
+  # shard_cases: если split больше этого числа, экспорт режется на part-файлы.
+  shard_cases: 5000
+  # max_seq_length: целевая длина последовательности для check-training (не обрезка).
+  max_seq_length: 16384

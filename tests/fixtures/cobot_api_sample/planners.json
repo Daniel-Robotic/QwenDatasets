@@ -1,0 +1,11 @@
+{
+  "note": "Synthetic offline fixture of /api/v1/planners (not a real Cobot capture).",
+  "api_key": "fixture-secret-must-not-appear",
+  "planners": [
+    "pilz_industrial_motion_planner/PTP",
+    "pilz_industrial_motion_planner/LIN",
+    "pilz_industrial_motion_planner/CIRC",
+    "pilz_industrial_motion_planner/SEQUENCE",
+    "ompl/RRTConnect"
+  ]
+}

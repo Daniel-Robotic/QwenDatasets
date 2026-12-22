@@ -1,0 +1,59 @@
+public:
+  version: sg-2
+  task: "Подойди к кронштейну сверху и проверь доступ."
+  catalog: cobot_v2
+  objects:
+    - {id: bracket, type: bracket}
+    - {id: operator, type: human}
+  robot: {tool: gripper, holding: null}
+  technology: {requires: [], preferences: [], parameters: {}, dependencies: []}
+  context:
+    observed:
+      robot_status: IDLE
+      revision: 1
+      motion_epoch: 2
+      tool_fingerprint: gripper-fp-1
+      facts: {"available(bracket)": true}
+    occupancy: {occupied: [], busy: false}
+    freshness:
+      scene: {age_s: 0.1, ttl_s: 1.0, source: observed}
+    scene_change: {epoch: 1, motion_epoch: 2, revision: 1, tool_fingerprint: gripper-fp-1}
+    permissions:
+      plan_only: true
+      plan_and_execute: false
+      execute_trajectory: false
+      servo: false
+      operator_reset: false
+      stop_controls: true
+answer:
+  version: sg-2
+  status: ready
+  goals: ["available(bracket)"]
+  procedures: {}
+  tasks:
+    - id: approach
+      after: []
+      priority: 1
+      when: ["available(bracket)"]
+      result: "available(bracket)"
+      steps:
+        - action: move_above
+          target: bracket
+          params: {}
+          on_failure: suspend
+          motion:
+            - kind: plan
+              goal_type: pose
+              goal_ref: approach_bracket
+              pipeline: pilz
+              planner: PTP
+              profile: normal
+              when: ["ptp_allowed(bracket)"]
+            - kind: plan
+              goal_type: pose
+              goal_ref: approach_bracket
+              pipeline: ompl
+              planner: RRTConnect
+              profile: normal
+              when: ["detour_allowed(bracket)"]
+  on_idle: {wait_ticks: 10, then: replan}

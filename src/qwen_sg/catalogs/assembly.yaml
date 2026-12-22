@@ -1,0 +1,409 @@
+name: assembly_v1
+version: assistance-1
+manipulators: 1
+families:
+  handover:
+    examples:
+      - Подай мне правый кронштейн.
+      - Дай мне дозатор.
+      - Подай две шайбы по одной, затем винт.
+      - Когда я закончу с панелью, передай мне кабель.
+    result: delivered
+    faults: [operator_not_ready, approach_blocked, grasp_unknown]
+  tool_use:
+    examples:
+      - Нанеси состав на панель по указанному контуру.
+      - Считай маркировку детали подходящим сканером.
+      - Поставь метку на выбранной пластине.
+    result: operation_confirmed
+    faults: [wrong_tool, mount_unconfirmed, operation_result_unknown]
+  simple_placement:
+    examples:
+      - Положи прокладку на отмеченную площадку.
+      - Установи вкладыш в открытое свободное гнездо.
+      - Положи крышку на основание без крепления.
+    result: placed
+    faults: [seat_occupied, pose_unknown, placement_unconfirmed]
+operation_catalog:
+  dispense_path:
+    tool: dispenser
+    target: panel
+    requires: [approved_path, approved_mode]
+    motion: [lin]
+    confirmation: application_confirmed
+  scan_label:
+    tool: scanner
+    target: label
+    requires: [scan_pose]
+    motion: []
+    confirmation: code_read
+  mark_point:
+    tool: marker
+    target: plate
+    requires: [approved_point]
+    motion: []
+    confirmation: mark_confirmed
+execution_patterns: [sequence, independent, repeated_items, wait_for_operator, tool_change, conditional, recovery]
+test_only_recipes:
+  kit_after_signal:
+    family: handover
+    task: Передай две скобы по одной, а после моего сигнала подай ручной ключ.
+  mark_then_place:
+    family: simple_placement
+    task: Отметь пластину по карте, верни маркер и положи пластину на свободное место в лотке.
+pilot_ready:
+  train: {handover: 12, tool_use: 7, simple_placement: 5}
+  validation: {handover: 4, tool_use: 3, simple_placement: 1}
+  test: {handover: 4, tool_use: 2, simple_placement: 2}
+actions:
+  move_above:
+    purpose: Подойти к объекту сверху перед захватом, передачей или операцией.
+    target_required: true
+    target_types: [cube, part, bracket, tool, manual_tool, dispenser, scanner, marker, pad, lid, plate, label, panel]
+    params:
+      offset_z:
+        type: number
+        required: false
+        default: 0.10
+        min: 0.03
+        max: 0.30
+        overridable: true
+        unit: m
+    planners: [ptp, rrt_connect]
+    preconditions: ["available($target)"]
+    effects: []
+    confirmation: "available($target)"
+    duration_ticks: 2
+    pause_policy: safe_point
+    reentry_policy: restart_approach
+  descend:
+    purpose: Линейно опуститься к объекту.
+    target_required: true
+    target_types: [cube, part, bracket, tool, manual_tool, dispenser, scanner, marker, pad, lid, plate, label, panel]
+    params: {}
+    planners: [lin]
+    preconditions: ["available($target)"]
+    effects: []
+    confirmation: "available($target)"
+    duration_ticks: 1
+    pause_policy: safe_point
+    reentry_policy: restart_approach
+  close_gripper:
+    purpose: Закрыть захват на выбранном предмете.
+    target_required: true
+    target_types: [cube, part, bracket, tool, manual_tool, dispenser, scanner, marker, pad, lid, plate]
+    params: {}
+    planners: []
+    preconditions: ["gripper_empty()"]
+    effects: ["grasp_confirmed($target)"]
+    confirmation: "grasp_confirmed($target)"
+    duration_ticks: 1
+    pause_policy: not_pausable
+    reentry_policy: reconcile_state
+  ascend:
+    purpose: Поднять удерживаемый предмет.
+    target_required: false
+    target_types: []
+    params: {}
+    planners: [lin]
+    preconditions: []
+    effects: []
+    confirmation: "lift_clear()"
+    duration_ticks: 1
+    pause_policy: safe_point
+    reentry_policy: reconcile_state
+  move_to:
+    purpose: Перенести предмет в зону передачи или к месту укладки.
+    target_required: true
+    target_types: [handover_zone, seat]
+    params: {}
+    planners: [ptp]
+    preconditions: []
+    effects: []
+    confirmation: "ptp_allowed($target)"
+    duration_ticks: 1
+    pause_policy: safe_point
+    reentry_policy: restart_approach
+  wait_for_receiver:
+    purpose: Дождаться подтверждённой готовности получателя.
+    target_required: true
+    target_types: [human]
+    params:
+      timeout_ticks:
+        type: integer
+        required: false
+        default: 10
+        min: 1
+        max: 100
+        overridable: true
+        unit: tick
+    planners: []
+    preconditions: []
+    effects: ["receiver_ready($target)"]
+    confirmation: "receiver_ready($target)"
+    duration_ticks: 1
+    pause_policy: not_pausable
+    reentry_policy: wait_bounded
+  open_gripper:
+    purpose: Отпустить предмет в руку получателя.
+    target_required: true
+    target_types: [cube, part, bracket, tool, manual_tool, dispenser, scanner, marker, pad, lid, plate]
+    params: {}
+    planners: []
+    preconditions: ["receiver_ready($receiver)"]
+    effects: ["released($target)"]
+    confirmation: "released($target)"
+    duration_ticks: 1
+    pause_policy: not_pausable
+    reentry_policy: reconcile_state
+  confirm_handover:
+    purpose: Независимо подтвердить получение переданного предмета.
+    target_required: true
+    target_types: [cube, part, bracket, tool, manual_tool, dispenser, scanner, marker, pad, lid, plate]
+    params: {}
+    planners: []
+    preconditions: ["released($target)"]
+    effects: ["delivered($target)"]
+    confirmation: "delivered($target)"
+    duration_ticks: 1
+    pause_policy: not_pausable
+    reentry_policy: reconcile_state
+  retreat:
+    purpose: Отвести инструмент после завершения действия.
+    target_required: false
+    target_types: []
+    params: {}
+    planners: [lin]
+    preconditions: []
+    effects: ["retreated($station)"]
+    confirmation: "retreat_clear()"
+    duration_ticks: 1
+    pause_policy: safe_point
+    reentry_policy: restart_exit
+  mount_tool:
+    purpose: Установить совместимый инструмент в рабочий орган.
+    target_required: true
+    target_types: [tool]
+    params: {}
+    planners: []
+    preconditions: ["available($target)"]
+    effects: ["tool_mounted($target)"]
+    confirmation: "tool_mounted($target)"
+    duration_ticks: 1
+    pause_policy: not_pausable
+    reentry_policy: reconcile_state
+  dismount_tool:
+    purpose: Снять установленный инструмент перед сменой.
+    target_required: true
+    target_types: [tool]
+    params: {}
+    planners: []
+    preconditions: []
+    effects: ["tool_free()"]
+    confirmation: "tool_free()"
+    duration_ticks: 1
+    pause_policy: not_pausable
+    reentry_policy: reconcile_state
+  dispense_path:
+    purpose: Нанести состав по разрешённому контуру подготовленной панели.
+    target_required: true
+    target_types: [panel]
+    params: {}
+    planners: [lin]
+    preconditions: ["approved_path($target)", "approved_mode($target)"]
+    effects: ["application_confirmed($target)"]
+    confirmation: "application_confirmed($target)"
+    duration_ticks: 1
+    pause_policy: safe_point
+    reentry_policy: reconcile_state
+  scan_label:
+    purpose: Считать маркировку детали подходящим сканером.
+    target_required: true
+    target_types: [label, part, plate]
+    params: {}
+    planners: []
+    preconditions: ["scan_pose($target)"]
+    effects: ["code_read($target)"]
+    confirmation: "code_read($target)"
+    duration_ticks: 1
+    pause_policy: not_pausable
+    reentry_policy: reconcile_state
+  mark_point:
+    purpose: Поставить метку в разрешённой точке выбранной пластины.
+    target_required: true
+    target_types: [plate, part]
+    params: {}
+    planners: []
+    preconditions: ["approved_point($target)"]
+    effects: ["mark_confirmed($target)"]
+    confirmation: "mark_confirmed($target)"
+    duration_ticks: 1
+    pause_policy: not_pausable
+    reentry_policy: reconcile_state
+  orient_part:
+    purpose: Ориентировать деталь по заданному профилю перед укладкой.
+    target_required: true
+    target_types: [part]
+    params:
+      orientation:
+        type: string
+        required: false
+        default: default
+        overridable: true
+    planners: []
+    preconditions: []
+    effects: ["oriented($target,$orientation)"]
+    confirmation: "oriented($target,$orientation)"
+    duration_ticks: 1
+    pause_policy: not_pausable
+    reentry_policy: reconcile_state
+  place_on_seat:
+    purpose: Опустить удерживаемую деталь на разрешённое свободное место и отпустить.
+    target_required: true
+    target_types: [part]
+    params:
+      seat:
+        type: string
+        required: true
+        overridable: true
+    planners: []
+    preconditions: ["seat_free($seat)"]
+    effects: ["released_on($target,$seat)"]
+    confirmation: "released_on($target,$seat)"
+    duration_ticks: 1
+    pause_policy: not_pausable
+    reentry_policy: reconcile_state
+  confirm_placement:
+    purpose: Независимо подтвердить размещение детали на месте.
+    target_required: true
+    target_types: [part]
+    params:
+      seat:
+        type: string
+        required: true
+        overridable: true
+    planners: []
+    preconditions: ["released_on($target,$seat)"]
+    effects: ["placed($target,$seat)"]
+    confirmation: "placed($target,$seat)"
+    duration_ticks: 1
+    pause_policy: not_pausable
+    reentry_policy: reconcile_state
+planners:
+  ptp:
+    purpose: Свободное движение точка-точка.
+    constraints: ["ptp_allowed"]
+  lin:
+    purpose: Линейное движение по допустимому участку.
+    constraints: ["linear_clear"]
+  rrt_connect:
+    purpose: Обходной планировщик при запрете прямого подхода.
+    constraints: ["detour_allowed"]
+predicates:
+  available:
+    arg_types: [object]
+    description: Объект доступен для подхода.
+  ptp_allowed:
+    arg_types: [object]
+    description: Планировщик PTP допустим для цели.
+  detour_allowed:
+    arg_types: [object]
+    description: Обход RRTConnect разрешён для цели.
+  linear_clear:
+    arg_types: [object]
+    description: Линейный спуск или подъём чист.
+  lift_clear:
+    arg_types: []
+    description: Подъём из текущего положения чист.
+  retreat_clear:
+    arg_types: []
+    description: Отвод инструмента чист.
+  gripper_empty:
+    arg_types: []
+    description: Захват подтверждённо пуст.
+  delivered:
+    arg_types: [object]
+    description: Получение предмета независимо подтверждено.
+  grasp_confirmed:
+    arg_types: [object]
+    description: Захват предмета подтверждён наблюдением.
+  released:
+    arg_types: [object]
+    description: Предмет отпущен в руку получателя.
+  receiver_ready:
+    arg_types: [object]
+    description: Получатель разрешил отпускание.
+  retreated:
+    arg_types: [object]
+    description: Обязательный отвод от зоны завершён.
+  holding:
+    arg_types: [object]
+    description: Предмет подтверждённо удерживается.
+  placed:
+    arg_types: [object, object]
+    description: Предмет подтверждённо размещён в месте.
+  release_on:
+    arg_types: [object, object]
+    description: Предмет отпущен над указанным местом.
+  released_on:
+    arg_types: [object, object]
+    description: Предмет отпущен на указанное место.
+  application_confirmed:
+    arg_types: [object]
+    description: Результат применения состава подтверждён.
+  code_read:
+    arg_types: [object]
+    description: Маркировка считана и подтверждена.
+  mark_confirmed:
+    arg_types: [object]
+    description: Метка нанесена и подтверждена.
+  approved_path:
+    arg_types: [object]
+    description: Контур применения разрешён для цели.
+  approved_mode:
+    arg_types: [object]
+    description: Режим применения разрешён для цели.
+  scan_pose:
+    arg_types: [object]
+    description: Позиция сканирования подтверждена.
+  pose_known:
+    arg_types: [object]
+    description: Поза объекта или места известна и подтверждена.
+  approved_point:
+    arg_types: [object]
+    description: Точка нанесения метки разрешена.
+  seat_free:
+    arg_types: [object]
+    description: Место установки свободно.
+  simple_placement_allowed:
+    arg_types: [object, object]
+    description: Простая установка пары объект-место явно разрешена.
+  tool_mounted:
+    arg_types: [object]
+    description: Инструмент установлен в рабочий орган.
+  tool_free:
+    arg_types: []
+    description: Рабочий орган свободен от инструмента.
+  oriented:
+    arg_types: [object, identifier]
+    description: Деталь ориентирована по профилю.
+  operation_unavailable:
+    arg_types: [identifier]
+    description: Возможность операции отсутствует в каталоге.
+  supported_operation:
+    arg_types: [identifier]
+    description: Операция поддерживается каталогом.
+  compatible_tool:
+    arg_types: [identifier, identifier]
+    description: Совместимость инструмента и операции.
+  protective_stop:
+    arg_types: []
+    description: Защитный сигнал остановки.
+profiles:
+  move_above:
+    offset_z:
+      value: 0.10
+      unit: m
+      min: 0.03
+      max: 0.30
+      overridable: true

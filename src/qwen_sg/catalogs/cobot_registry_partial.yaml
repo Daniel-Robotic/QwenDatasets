@@ -1,0 +1,589 @@
+schema_version: cobot-registry-1
+profile_version: cobot-dev-0a8ab33a-partial-1
+code_version: 0a8ab33a340810f5fb217b9dcfcbe73d69f31b52
+source: local-fixture:/api/v1/planners,/planners/pipelines,/positions,/tools,/robot/limits,/robot/frames
+hash: sha256:48b351d557a20c165234e8315a28a08be3eebc06f145c6f8928ebb85ab53c2f3
+pairs:
+  pilz_industrial_motion_planner/PTP:
+    pipeline: pilz
+    planner: PTP
+    original_pipeline_id: pilz_industrial_motion_planner
+    original_pair_id: pilz_industrial_motion_planner/PTP
+    supported_goals:
+    - joints
+    - pose
+    - named
+    - relative
+    capabilities:
+    - plan
+    parameters:
+    - velocity_scale
+    - acceleration_scale
+    - planning_time
+  pilz_industrial_motion_planner/LIN:
+    pipeline: pilz
+    planner: LIN
+    original_pipeline_id: pilz_industrial_motion_planner
+    original_pair_id: pilz_industrial_motion_planner/LIN
+    supported_goals:
+    - pose
+    - relative
+    - named
+    capabilities:
+    - plan
+    parameters:
+    - velocity_scale
+    - acceleration_scale
+    - planning_time
+  pilz_industrial_motion_planner/CIRC:
+    pipeline: pilz
+    planner: CIRC
+    original_pipeline_id: pilz_industrial_motion_planner
+    original_pair_id: pilz_industrial_motion_planner/CIRC
+    supported_goals:
+    - pose
+    - circular
+    capabilities:
+    - plan
+    parameters:
+    - velocity_scale
+    - acceleration_scale
+    - planning_time
+  pilz_industrial_motion_planner/SEQUENCE:
+    pipeline: pilz
+    planner: SEQUENCE
+    original_pipeline_id: pilz_industrial_motion_planner
+    original_pair_id: pilz_industrial_motion_planner/SEQUENCE
+    supported_goals:
+    - sequence
+    capabilities:
+    - plan
+    - sequence
+    parameters:
+    - velocity_scale
+    - acceleration_scale
+    - planning_time
+  ompl/RRTConnect:
+    pipeline: ompl
+    planner: RRTConnect
+    original_pipeline_id: ompl
+    original_pair_id: ompl/RRTConnect
+    supported_goals:
+    - joints
+    - pose
+    - named
+    - relative
+    - cartesian
+    capabilities:
+    - plan
+    - cartesian_path
+    parameters:
+    - velocity_scale
+    - acceleration_scale
+    - planning_time
+supported_goals:
+- joints
+- named
+- pose
+- relative
+- cartesian
+- circular
+- sequence
+capabilities:
+- plan
+- cartesian_path
+- sequence
+- relative_tcp
+- parallel_compare
+- servo
+- trajectory
+- plan_only
+- plan_and_execute
+parameters:
+  velocity_scale:
+    type: number
+    min: 0.0
+    max: 1.0
+    unit: ratio
+    required: false
+    default: null
+    overridable: true
+  acceleration_scale:
+    type: number
+    min: 0.0
+    max: 1.0
+    unit: ratio
+    required: false
+    default: null
+    overridable: true
+  planning_time:
+    type: number
+    min: 0.0
+    max: 60.0
+    unit: s
+    required: false
+    default: null
+    overridable: true
+constraints:
+  joint_groups:
+    iiwa:
+      joint_names:
+      - joint1
+      - joint2
+      - joint3
+      - joint4
+      - joint5
+      - joint6
+      - joint7
+      lower:
+      - -2.967
+      - -2.094
+      - -2.967
+      - -2.094
+      - -2.967
+      - -2.094
+      - -3.054
+      upper:
+      - 2.967
+      - 2.094
+      - 2.967
+      - 2.094
+      - 2.967
+      - 2.094
+      - 3.054
+      units: rad
+  velocity_scale_min: 0.0
+  velocity_scale_max: 1.0
+  acceleration_scale_min: 0.0
+  acceleration_scale_max: 1.0
+  planning_time_min: 0.0
+  planning_time_max: 60.0
+  cartesian_completeness_min: 0.999
+  cartesian_step_m: 0.01
+  max_blend_m: 0.05
+  servo_ttl_min: 0.0
+  servo_ttl_max: 2.0
+  servo_timeout_min: 0.0
+  servo_timeout_max: 2.0
+  parallel_timeout_max: 60.0
+frames:
+  world:
+    kind: world
+    parent: null
+  base_link:
+    kind: base_link
+    parent: world
+  tcp:
+    kind: tcp
+    parent: base_link
+  camera:
+    kind: sensor
+    parent: null
+tools:
+- gripper
+- dispenser
+- scanner
+- marker
+named_targets:
+  pre_work:
+    kind: motion
+    goal_type: joints
+    object: null
+    purpose: Домашняя конфигурация перед работой.
+    frame_id: base_link
+    available: true
+    allowed_actions:
+    - move_above
+    orientation_known: false
+    geometry_flags:
+    - joint_goal
+    group: iiwa
+    contour_refs: []
+    cycle_refs: []
+    exact_contact: false
+    trusted: true
+    formats: []
+    returned_versions: {}
+    initial_version: null
+    profile_ref: null
+    command_kind: null
+    joint_names: []
+    velocities: null
+    offsets: null
+    linear: null
+    angular: null
+    pose_ref: null
+  work:
+    kind: named_position
+    goal_type: named
+    object: null
+    purpose: Именованная рабочая позиция из /positions.
+    frame_id: base_link
+    available: true
+    allowed_actions:
+    - move_above
+    orientation_known: false
+    geometry_flags: []
+    group: null
+    contour_refs: []
+    cycle_refs: []
+    exact_contact: false
+    trusted: true
+    formats: []
+    returned_versions: {}
+    initial_version: null
+    profile_ref: null
+    command_kind: null
+    joint_names: []
+    velocities: null
+    offsets: null
+    linear: null
+    angular: null
+    pose_ref: null
+  approach_bracket:
+    kind: motion
+    goal_type: pose
+    object: bracket
+    purpose: Свободный подвод к кронштейну.
+    frame_id: base_link
+    available: true
+    allowed_actions:
+    - move_above
+    - descend
+    orientation_known: true
+    geometry_flags:
+    - pose_goal
+    - orientation_known
+    group: null
+    contour_refs: []
+    cycle_refs: []
+    exact_contact: false
+    trusted: true
+    formats: []
+    returned_versions: {}
+    initial_version: null
+    profile_ref: null
+    command_kind: null
+    joint_names: []
+    velocities: null
+    offsets: null
+    linear: null
+    angular: null
+    pose_ref: null
+  entry:
+    kind: motion
+    goal_type: pose
+    object: null
+    purpose: Начало контура/цикла.
+    frame_id: base_link
+    available: true
+    allowed_actions:
+    - move_above
+    - descend
+    orientation_known: true
+    geometry_flags:
+    - pose_goal
+    group: null
+    contour_refs: []
+    cycle_refs: []
+    exact_contact: false
+    trusted: true
+    formats: []
+    returned_versions: {}
+    initial_version: null
+    profile_ref: null
+    command_kind: null
+    joint_names: []
+    velocities: null
+    offsets: null
+    linear: null
+    angular: null
+    pose_ref: null
+  mid:
+    kind: motion
+    goal_type: pose
+    object: null
+    purpose: Промежуточная точка контура.
+    frame_id: base_link
+    available: true
+    allowed_actions:
+    - move_above
+    orientation_known: true
+    geometry_flags:
+    - pose_goal
+    group: null
+    contour_refs: []
+    cycle_refs: []
+    exact_contact: false
+    trusted: true
+    formats: []
+    returned_versions: {}
+    initial_version: null
+    profile_ref: null
+    command_kind: null
+    joint_names: []
+    velocities: null
+    offsets: null
+    linear: null
+    angular: null
+    pose_ref: null
+  exit:
+    kind: motion
+    goal_type: pose
+    object: null
+    purpose: Конечная точка контура.
+    frame_id: base_link
+    available: true
+    allowed_actions:
+    - move_above
+    orientation_known: true
+    geometry_flags:
+    - pose_goal
+    group: null
+    contour_refs: []
+    cycle_refs: []
+    exact_contact: false
+    trusted: true
+    formats: []
+    returned_versions: {}
+    initial_version: null
+    profile_ref: null
+    command_kind: null
+    joint_names: []
+    velocities: null
+    offsets: null
+    linear: null
+    angular: null
+    pose_ref: null
+  arc_end:
+    kind: motion
+    goal_type: pose
+    object: bracket
+    purpose: Конец дуги.
+    frame_id: base_link
+    available: true
+    allowed_actions:
+    - move_above
+    orientation_known: true
+    geometry_flags:
+    - pose_goal
+    group: null
+    contour_refs: []
+    cycle_refs: []
+    exact_contact: false
+    trusted: true
+    formats: []
+    returned_versions: {}
+    initial_version: null
+    profile_ref: null
+    command_kind: null
+    joint_names: []
+    velocities: null
+    offsets: null
+    linear: null
+    angular: null
+    pose_ref: null
+  arc_center:
+    kind: motion
+    goal_type: pose
+    object: null
+    purpose: Центр дуги.
+    frame_id: base_link
+    available: true
+    allowed_actions:
+    - move_above
+    orientation_known: true
+    geometry_flags:
+    - pose_goal
+    group: null
+    contour_refs: []
+    cycle_refs: []
+    exact_contact: false
+    trusted: true
+    formats: []
+    returned_versions: {}
+    initial_version: null
+    profile_ref: null
+    command_kind: null
+    joint_names: []
+    velocities: null
+    offsets: null
+    linear: null
+    angular: null
+    pose_ref: null
+  arc_mid:
+    kind: motion
+    goal_type: pose
+    object: null
+    purpose: Промежуточная точка дуги.
+    frame_id: base_link
+    available: true
+    allowed_actions:
+    - move_above
+    orientation_known: true
+    geometry_flags:
+    - pose_goal
+    group: null
+    contour_refs: []
+    cycle_refs: []
+    exact_contact: false
+    trusted: true
+    formats: []
+    returned_versions: {}
+    initial_version: null
+    profile_ref: null
+    command_kind: null
+    joint_names: []
+    velocities: null
+    offsets: null
+    linear: null
+    angular: null
+    pose_ref: null
+  relative_offset:
+    kind: motion
+    goal_type: relative
+    object: null
+    purpose: Непосредственное смещение в tcp.
+    frame_id: tcp
+    available: true
+    allowed_actions:
+    - move_above
+    - descend
+    - retreat
+    orientation_known: false
+    geometry_flags:
+    - relative_tcp
+    group: null
+    contour_refs: []
+    cycle_refs: []
+    exact_contact: false
+    trusted: true
+    formats: []
+    returned_versions: {}
+    initial_version: null
+    profile_ref: null
+    command_kind: null
+    joint_names: []
+    velocities: null
+    offsets: null
+    linear: null
+    angular: null
+    pose_ref: null
+  contour_part:
+    kind: motion
+    goal_type: cartesian
+    object: bracket
+    purpose: Упорядоченный контур детали.
+    frame_id: base_link
+    available: true
+    allowed_actions:
+    - move_above
+    orientation_known: true
+    geometry_flags:
+    - cartesian_contour
+    group: null
+    contour_refs:
+    - entry
+    - mid
+    - exit
+    cycle_refs: []
+    exact_contact: false
+    trusted: true
+    formats: []
+    returned_versions: {}
+    initial_version: null
+    profile_ref: null
+    command_kind: null
+    joint_names: []
+    velocities: null
+    offsets: null
+    linear: null
+    angular: null
+    pose_ref: null
+  approach_cycle:
+    kind: motion
+    goal_type: sequence
+    object: null
+    purpose: Разрешённый цикл подвода.
+    frame_id: base_link
+    available: true
+    allowed_actions:
+    - move_above
+    orientation_known: false
+    geometry_flags:
+    - sequence_cycle
+    group: null
+    contour_refs: []
+    cycle_refs:
+    - pre_work
+    - entry
+    - exit
+    exact_contact: false
+    trusted: true
+    formats: []
+    returned_versions: {}
+    initial_version: null
+    profile_ref: null
+    command_kind: null
+    joint_names: []
+    velocities: null
+    offsets: null
+    linear: null
+    angular: null
+    pose_ref: null
+profiles:
+  normal:
+    velocity_scale: 0.5
+    acceleration_scale: 0.5
+    planning_time: 10.0
+    timeout: 10.0
+    allowed_parameters:
+    - velocity_scale
+    - acceleration_scale
+    - planning_time
+  slow:
+    velocity_scale: 0.2
+    acceleration_scale: 0.2
+    planning_time: 20.0
+    timeout: 20.0
+    allowed_parameters:
+    - velocity_scale
+    - acceleration_scale
+    - planning_time
+  compare:
+    velocity_scale: 0.3
+    acceleration_scale: 0.3
+    planning_time: 15.0
+    timeout: 15.0
+    allowed_parameters:
+    - velocity_scale
+    - acceleration_scale
+    - planning_time
+coverage: partial
+gaps:
+- chomp/CHOMP
+- ompl/AORRTC
+- ompl/BFMT
+- ompl/BKPIECE
+- ompl/BiEST
+- ompl/CForest
+- ompl/EST
+- ompl/FMT
+- ompl/InformedRRTstar
+- ompl/KPIECE
+- ompl/LBKPIECE
+- ompl/LazyPRM
+- ompl/LazyPRMstar
+- ompl/Lightning
+- ompl/PDST
+- ompl/PRM
+- ompl/PRMstar
+- ompl/ProjEST
+- ompl/RRT
+- ompl/RRTXstatic
+- ompl/RRTsharp
+- ompl/RRTstar
+- ompl/SBL
+- ompl/STRIDE
+- ompl/Thunder
+- stomp/STOMP
